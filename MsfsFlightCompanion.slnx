@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FlightCompanion.Core/FlightCompanion.Core.csproj" />
+    <Project Path="src/FlightCompanion.Desktop/FlightCompanion.Desktop.csproj" />
+    <Project Path="src/FlightCompanion.Input/FlightCompanion.Input.csproj" />
+    <Project Path="src/FlightCompanion.RemoteClient/FlightCompanion.RemoteClient.csproj" />
+    <Project Path="src/FlightCompanion.RemoteGateway/FlightCompanion.RemoteGateway.csproj" />
+    <Project Path="src/FlightCompanion.SimConnect/FlightCompanion.SimConnect.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FlightCompanion.Core.Tests/FlightCompanion.Core.Tests.csproj" />
+  </Folder>
+</Solution>

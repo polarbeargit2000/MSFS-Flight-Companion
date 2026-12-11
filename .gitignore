@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+*.user
+libs/
+recordings/
+/*.exe
+/*.dll
+/*.pdb
+/*.deps.json
+/*.runtimeconfig.json
