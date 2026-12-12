@@ -19,6 +19,7 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         DebugLog.Instance.Write("app", "exiting");
+        DebugLog.Instance.Dispose();
         base.OnExit(e);
     }
 }

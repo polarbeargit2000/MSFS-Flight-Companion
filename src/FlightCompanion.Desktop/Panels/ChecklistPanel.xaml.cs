@@ -14,7 +14,7 @@ namespace FlightCompanion.Desktop.Panels;
 /// </summary>
 public partial class ChecklistPanel : UserControl
 {
-    private static readonly string ChecklistDir = Path.Combine(AppPaths.DataDir, "checklists");
+    private static string ChecklistDir => AppPaths.ChecklistDir;
 
     private readonly ChecklistSession _session = new();
     private List<ChecklistDefinition> _lists = new();

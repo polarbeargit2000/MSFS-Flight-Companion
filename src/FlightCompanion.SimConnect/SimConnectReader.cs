@@ -120,4 +120,7 @@ public sealed class SimConnectReader : IDisposable
         _task?.Wait(2000);
         _cts.Dispose();
     }
+
+    public event Action<string>? Error;
+
 }

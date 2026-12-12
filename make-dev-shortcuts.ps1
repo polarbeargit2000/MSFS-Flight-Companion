@@ -1,4 +1,4 @@
-# Creates shortcuts to the four launchers in your dev folder (default D:\Dev).
+# Creates shortcuts to the launchers in your dev folder (default D:\Dev).
 # Run once from the repo root:
 #   powershell -ExecutionPolicy Bypass -File .\make-dev-shortcuts.ps1
 # Use -DevDir "<path>" to put them somewhere else.
@@ -10,7 +10,8 @@ New-Item -ItemType Directory -Force $DevDir | Out-Null
 $items = @(
     @{ Name = "Flight Companion - Build";              File = "build.cmd" },
     @{ Name = "Flight Companion - Install";            File = "install.cmd" },
-    @{ Name = "Flight Companion - Build and Install"; File = "build-test-install.cmd" }
+    @{ Name = "Flight Companion - Build and Install"; File = "build-install.cmd" }
+    @{ Name = "Flight Companion - Commit and Push"; File = "commit-push.cmd" }
 )
 
 $shell = New-Object -ComObject WScript.Shell

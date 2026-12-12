@@ -7,11 +7,11 @@ public sealed record SimBriefPlan(
     string? Callsign, string? Registration, string? AircraftIcao, DateTime? GeneratedUtc,
     string? OriginIcao = null, string? DestinationIcao = null);
 
-public sealed record SimBriefFetchResult(SimBriefPlan? Plan, string? RawJson, string? Error);
+public sealed record SimBriefFetchResult(SimBriefPlan? Plan, string? Error);
 
 /// <summary>
 /// The only outbound internet call in the client: one GET to simbrief.com for the latest plan.
-/// Only a few structured fields are read; free text is ignored. Field names are confirmed in Phase 1.
+/// Only a few structured fields are read; free text is ignored.
 /// </summary>
 public sealed partial class SimBriefClient(HttpClient http)
 {
@@ -23,21 +23,21 @@ public sealed partial class SimBriefClient(HttpClient http)
     public async Task<SimBriefFetchResult> FetchLatestAsync(string? usernameOrPilotId, CancellationToken ct = default)
     {
         var id = usernameOrPilotId?.Trim() ?? "";
-        if (!ValidId().IsMatch(id)) return new(null, null, "Enter a valid SimBrief username or pilot ID.");
+        if (!ValidId().IsMatch(id)) return new(null, "Enter a valid SimBrief username or pilot ID.");
 
         var key = id.All(char.IsAsciiDigit) ? "userid" : "username";
         var url = $"{Endpoint}?{key}={Uri.EscapeDataString(id)}&json=1";
         try
         {
             using var resp = await http.GetAsync(url, ct);
-            if (!resp.IsSuccessStatusCode) return new(null, null, $"SimBrief returned HTTP {(int)resp.StatusCode}.");
+            if (!resp.IsSuccessStatusCode) return new(null, $"SimBrief returned HTTP {(int)resp.StatusCode}.");
             var json = await resp.Content.ReadAsStringAsync(ct);
             var plan = Parse(json);
-            return plan is null ? new(null, json, "Could not read the SimBrief response.") : new(plan, json, null);
+            return plan is null ? new(null, "Could not read the SimBrief response.") : new(plan, null);
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
-            return new(null, null, "SimBrief request failed: " + ex.Message);
+            return new(null, "SimBrief request failed: " + ex.Message);
         }
     }
 

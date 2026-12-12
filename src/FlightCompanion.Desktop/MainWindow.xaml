@@ -7,7 +7,7 @@
     <GroupBox Header="Debug log" DockPanel.Dock="Bottom" Height="240" Margin="0,8,0,0">
       <DockPanel Margin="6">
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
-          <Button x:Name="OpenLogFolderButton" DockPanel.Dock="Right" Content="Open log folder" Padding="8,2" Click="OnOpenLogFolder"/>
+          <Button  DockPanel.Dock="Right" Content="Open log folder" Padding="8,2" Click="OnOpenLogFolder"/>
           <TextBlock x:Name="LogFileText" Foreground="Gray" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
         </DockPanel>
         <ListBox x:Name="LogList" FontFamily="Consolas" FontSize="11"/>
@@ -15,9 +15,9 @@
     </GroupBox>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
       <StackPanel>
-        <p:ChecklistPanel x:Name="ChecklistReader"/>
+        <p:ChecklistPanel />
         <p:SimConnectPanel x:Name="SimulatorSection"/>
-        <p:SimBriefPanel x:Name="FlightPlanSection"/>
+        <p:SimBriefPanel />
         <p:PttPanel x:Name="PushToTalkSection"/>
         <p:MicPanel x:Name="MicrophoneSection"/>
       </StackPanel>
