@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FlightCompanion.Checklist/FlightCompanion.Checklist.csproj" />
+    <Project Path="src/FlightCompanion.Desktop/FlightCompanion.Desktop.csproj" />
+    <Project Path="src/FlightCompanion.Logging/FlightCompanion.Logging.csproj" />
+    <Project Path="src/FlightCompanion.Mic/FlightCompanion.Mic.csproj" />
+    <Project Path="src/FlightCompanion.Ptt/FlightCompanion.Ptt.csproj" />
+    <Project Path="src/FlightCompanion.SimBrief/FlightCompanion.SimBrief.csproj" />
+    <Project Path="src/FlightCompanion.SimConnect/FlightCompanion.SimConnect.csproj" />
+  </Folder>
+</Solution>

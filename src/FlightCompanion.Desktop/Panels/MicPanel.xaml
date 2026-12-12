@@ -1,0 +1,21 @@
+<UserControl x:Class="FlightCompanion.Desktop.Panels.MicPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <GroupBox Header="Microphone capture" Margin="0,0,0,8">
+    <StackPanel Margin="8">
+      <StackPanel Orientation="Horizontal">
+        <TextBlock Text="Input device" VerticalAlignment="Center" Margin="0,0,8,0"/>
+        <ComboBox x:Name="DeviceBox" Width="320"/>
+        <Button x:Name="RefreshButton" Content="Refresh" Margin="8,0,0,0" Padding="10,3" Click="OnRefreshDevices"/>
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+        <Button x:Name="RecordButton" Content="Start recording" Padding="10,3" Click="OnRecordToggle"/>
+        <Button x:Name="PlayButton" Content="Play last capture" Margin="8,0,0,0" Padding="10,3" IsEnabled="False" Click="OnPlay"/>
+        <TextBlock Text="Level" VerticalAlignment="Center" Margin="16,0,8,0"/>
+        <ProgressBar x:Name="LevelBar" Width="200" Height="14" Minimum="0" Maximum="1"/>
+      </StackPanel>
+      <TextBlock x:Name="StatusText" Margin="0,8,0,0" TextWrapping="Wrap" Text="Idle. Hold your PTT button (or use Start recording) to capture."/>
+      <TextBlock x:Name="LastClipText" Margin="0,4,0,0" Foreground="Gray" Text="No capture yet."/>
+    </StackPanel>
+  </GroupBox>
+</UserControl>

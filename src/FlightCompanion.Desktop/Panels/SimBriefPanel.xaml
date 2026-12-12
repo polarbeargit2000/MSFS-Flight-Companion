@@ -1,0 +1,14 @@
+<UserControl x:Class="FlightCompanion.Desktop.Panels.SimBriefPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <GroupBox Header="SimBrief fetch" Margin="0,0,0,8">
+    <StackPanel Margin="8">
+      <StackPanel Orientation="Horizontal">
+        <TextBlock Text="Username or pilot ID" VerticalAlignment="Center" Margin="0,0,8,0"/>
+        <TextBox x:Name="IdBox" Width="200" VerticalContentAlignment="Center"/>
+        <Button x:Name="FetchButton" Content="Fetch latest plan" Margin="8,0,0,0" Padding="10,3" Click="OnFetch"/>
+      </StackPanel>
+      <TextBlock x:Name="ResultText" Margin="0,8,0,0" TextWrapping="Wrap" FontFamily="Consolas" Text="Nothing fetched yet."/>
+    </StackPanel>
+  </GroupBox>
+</UserControl>

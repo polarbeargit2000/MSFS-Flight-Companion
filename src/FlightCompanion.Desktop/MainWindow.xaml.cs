@@ -1,0 +1,59 @@
+using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.Windows;
+using FlightCompanion.Logging;
+
+namespace FlightCompanion.Desktop;
+
+/// <summary>
+/// Host window. It only shows the debug log and connects the independent modules to each other.
+/// Each module lives in its own project and is shown in its own panel (see the Panels folder).
+/// </summary>
+public partial class MainWindow : Window
+{
+    private const int MaxLogLines = 250;
+    private readonly ObservableCollection<string> _lines = new();
+
+    public MainWindow()
+    {
+        InitializeComponent();
+
+        LogList.ItemsSource = _lines;
+        LogFileText.Text = DebugLog.Instance.FilePath ?? "(log file unavailable)";
+        DebugLog.Instance.LineWritten += OnLogLine;
+
+        // The only place where modules meet: hold the PTT button to record from the microphone.
+        PushToTalkSection.PttPressed += () =>
+        {
+            DebugLog.Instance.Write("app", "PTT down -> microphone start");
+            MicrophoneSection.StartRecording();
+        };
+        PushToTalkSection.PttReleased += () =>
+        {
+            DebugLog.Instance.Write("app", "PTT up -> microphone stop");
+            MicrophoneSection.StopRecording();
+        };
+
+        Closed += (_, _) =>
+        {
+            DebugLog.Instance.LineWritten -= OnLogLine;
+            SimulatorSection.Shutdown();
+            PushToTalkSection.Shutdown();
+            MicrophoneSection.Shutdown();
+        };
+    }
+
+    private void OnLogLine(string line) => Dispatcher.InvokeAsync(() =>
+    {
+        _lines.Add(line);
+        while (_lines.Count > MaxLogLines) _lines.RemoveAt(0);
+        LogList.ScrollIntoView(_lines[^1]);
+    });
+
+    private void OnOpenLogFolder(object sender, RoutedEventArgs e)
+    {
+        var dir = DebugLog.Instance.LogDirectory ?? AppPaths.LogDir;
+        try { Process.Start(new ProcessStartInfo("explorer.exe", dir) { UseShellExecute = true }); }
+        catch (Exception ex) { DebugLog.Instance.Write("error", "Could not open log folder: " + ex.Message); }
+    }
+}

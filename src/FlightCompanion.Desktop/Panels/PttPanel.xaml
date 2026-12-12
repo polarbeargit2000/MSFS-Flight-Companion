@@ -1,0 +1,17 @@
+<UserControl x:Class="FlightCompanion.Desktop.Panels.PttPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <GroupBox Header="Push-to-talk button mapping" Margin="0,0,0,8">
+    <StackPanel Margin="8">
+      <StackPanel Orientation="Horizontal">
+        <Button x:Name="AssignButton" Content="Assign button" Padding="10,3" Click="OnAssign"/>
+        <Button x:Name="ClearButton" Content="Clear bindings" Margin="8,0,0,0" Padding="10,3" Click="OnClear"/>
+        <TextBlock x:Name="HeldText" Margin="16,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold"/>
+      </StackPanel>
+      <TextBlock x:Name="StatusText" Margin="0,8,0,0" TextWrapping="Wrap"/>
+      <TextBlock x:Name="BindingsText" Margin="0,4,0,0" TextWrapping="Wrap" FontFamily="Consolas"/>
+      <TextBlock x:Name="DevicesText" Margin="0,4,0,0" TextWrapping="Wrap" FontFamily="Consolas" Foreground="Gray"/>
+      <TextBlock x:Name="LastButtonText" Margin="0,4,0,0" FontFamily="Consolas" Foreground="Gray" Text="Last button: none yet"/>
+    </StackPanel>
+  </GroupBox>
+</UserControl>
