@@ -19,13 +19,38 @@ public static class ChecklistLoader
     };
 
     /// <summary>Loads every *.json file in the folder. A missing folder gives an empty list.</summary>
-    public static IReadOnlyList<ChecklistLoadResult> LoadFolder(string directory)
+public static IReadOnlyList<ChecklistLoadResult> LoadFolder(string directory)
     {
         if (!Directory.Exists(directory)) return Array.Empty<ChecklistLoadResult>();
-        return Directory.EnumerateFiles(directory, "*.json")
-            .OrderBy(p => p, StringComparer.OrdinalIgnoreCase)
-            .Select(LoadFile)
-            .ToList();
+
+        var results = new List<ChecklistLoadResult>();
+        var seenIds = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var path in Directory.EnumerateFiles(directory, "*.json")
+                    .OrderBy(p => p, StringComparer.OrdinalIgnoreCase))
+        {
+            var result = LoadFile(path);
+
+            if (result.Definition is { } def)
+            {
+                if (seenIds.TryGetValue(def.Id, out var firstPath))
+                {
+                    // Same id as an earlier file: reject this one with a clear error.
+                    result = new ChecklistLoadResult(null, path, new[]
+                    {
+                        $"duplicate checklist id \"{def.Id}\" (already used by {Path.GetFileName(firstPath)})."
+                    });
+                }
+                else
+                {
+                    seenIds[def.Id] = path;
+                }
+            }
+
+            results.Add(result);
+        }
+
+        return results;
     }
 
     public static ChecklistLoadResult LoadFile(string path)

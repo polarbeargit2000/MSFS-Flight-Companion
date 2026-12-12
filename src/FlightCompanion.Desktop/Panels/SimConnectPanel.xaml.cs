@@ -23,6 +23,7 @@ public partial class SimConnectPanel : UserControl
         _reader = new SimConnectReader();
         _reader.StateChanged += (state, message) => Dispatcher.InvokeAsync(() => OnState(state, message));
         _reader.Snapshot += snapshot => Dispatcher.InvokeAsync(() => OnSnapshot(snapshot));
+        _reader.Error += message => Dispatcher.InvokeAsync(() => OnError(message));   // <-- add this line
         _reader.Start();
     }
 
@@ -38,6 +39,12 @@ public partial class SimConnectPanel : UserControl
         StatusText.Text = text;
         DebugLog.Instance.Write("simconnect", text);
         if (state != SimConnectionState.Connected) FieldsBox.Text = "Waiting for MSFS...";
+    }
+
+    private void OnError(string message)
+    {
+        StatusText.Text = message;
+        DebugLog.Instance.Write("simconnect", message);
     }
 
     private void OnSnapshot(TelemetrySnapshot s)

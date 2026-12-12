@@ -25,6 +25,7 @@ public sealed class SimConnectReader : IDisposable
 
     public event Action<TelemetrySnapshot>? Snapshot;
     public event Action<SimConnectionState, string?>? StateChanged;
+    public event Action<string>? Error;
 
     public void Start() => _task ??= Task.Factory.StartNew(Run, TaskCreationOptions.LongRunning);
 
@@ -51,7 +52,7 @@ public sealed class SimConnectReader : IDisposable
         {
             sc.OnRecvQuit += (_, _) => quit = true;
             sc.OnRecvException += (_, e) =>
-                StateChanged?.Invoke(SimConnectionState.Connected, $"SimConnect exception {(SIMCONNECT_EXCEPTION)e.dwException}");
+                Error?.Invoke($"SimConnect exception {(SIMCONNECT_EXCEPTION)e.dwException}");
             sc.OnRecvSimobjectDataBytype += (_, e) =>
             {
                 if (e.dwData is { Length: > 0 } && e.dwData[0] is SimData d) Snapshot?.Invoke(ToSnapshot(d));
@@ -120,7 +121,5 @@ public sealed class SimConnectReader : IDisposable
         _task?.Wait(2000);
         _cts.Dispose();
     }
-
-    public event Action<string>? Error;
 
 }
