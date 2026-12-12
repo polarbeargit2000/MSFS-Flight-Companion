@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Threading;
 using FlightCompanion.Checklist;
 using FlightCompanion.Logging;
 
@@ -11,26 +12,59 @@ namespace FlightCompanion.Desktop.Panels;
 /// <summary>
 /// Shows the Checklist module working: pick a checklist and a section, then step through the items
 /// with Previous item / Checked / Next item. Checklists are read from the checklists folder in the data folder.
+/// Auto-check (on by default, switch in the panel) verifies each step's simvar/lvar through <see cref="ReadVariable"/>,
+/// checks the line when the variable is in the required state, and holds on a line it cannot verify until the
+/// variable is correct or the user presses Checked. It stops when the section is complete.
 /// </summary>
 public partial class ChecklistPanel : UserControl
 {
     private static string ChecklistDir => AppPaths.ChecklistDir;
 
+    private static readonly TimeSpan AutoCheckInterval = TimeSpan.FromMilliseconds(600);
+
     private readonly ChecklistSession _session = new();
+    private readonly AutoCheckRunner _auto;
+    private readonly DispatcherTimer _autoTimer;
+    private bool _autoBusy;
     private List<ChecklistDefinition> _lists = new();
     private bool _updating;
     private bool _loaded;
 
+    /// <summary>
+    /// Supplied by the host: reads the current value of a step's variable (null means no simulator link).
+    /// The host decides where the value comes from; this panel never references the simulator module.
+    /// </summary>
+    public Func<ChecklistConfirm, Task<ConfirmReading>>? ReadVariable { get; set; }
+
     public ChecklistPanel()
     {
+        // Created before InitializeComponent: the CheckBox is on by default and raises Checked while the XAML loads.
+        _auto = new AutoCheckRunner(_session)
+        {
+            Reader = confirm => ReadVariable is { } read
+                ? read(confirm)
+                : Task.FromResult(ConfirmReading.Fail("no simulator link"))
+        };
+        _autoTimer = new DispatcherTimer { Interval = AutoCheckInterval };
+        _autoTimer.Tick += OnAutoTick;
+        _auto.StatusChanged += OnAutoStatus;
+        _auto.ItemAutoChecked += (item, detail) =>
+            DebugLog.Instance.Write("checklist", $"auto-checked: {item.Challenge} - {item.Response} ({detail})");
+        _auto.SectionFinished += section =>
+            DebugLog.Instance.Write("checklist", $"section complete: {section.Name} (auto-check finished)");
+
         InitializeComponent();
         _session.Changed += Render;
         Loaded += (_, _) =>
         {
-            if (_loaded) return;
-            _loaded = true;
-            Reload();
+            if (!_loaded)
+            {
+                _loaded = true;
+                Reload();
+            }
+            UpdateAutoTimer();
         };
+        Unloaded += (_, _) => _autoTimer.Stop();
     }
 
     private void Reload()
@@ -145,6 +179,42 @@ public partial class ChecklistPanel : UserControl
             ItemList.ScrollIntoView(ItemList.Items[_session.ItemIndex]);
         }
         finally { _updating = wasUpdating; }
+    }
+
+    private void OnAutoCheckChanged(object sender, RoutedEventArgs e)
+    {
+        // Raised once while the XAML loads (the box is checked by default), so use sender, not the named field.
+        _auto.Enabled = (sender as CheckBox)?.IsChecked == true;
+        UpdateAutoTimer();
+        DebugLog.Instance.Write("checklist", _auto.Enabled ? "auto-check on" : "auto-check off");
+    }
+
+    private void UpdateAutoTimer()
+    {
+        if (_auto.Enabled && _loaded) _autoTimer.Start();
+        else _autoTimer.Stop();
+    }
+
+    // One step per tick, so lines are checked one after another. The busy flag keeps slow reads from overlapping.
+    private async void OnAutoTick(object? sender, EventArgs e)
+    {
+        if (_autoBusy) return;
+        _autoBusy = true;
+        try { await _auto.StepAsync(); }
+        catch (Exception ex) { DebugLog.Instance.Write("error", "checklist auto-check: " + ex.Message); }
+        finally { _autoBusy = false; }
+    }
+
+    private void OnAutoStatus(AutoCheckState state, string message)
+    {
+        if (AutoStatusText is null) return;
+        AutoStatusText.Text = state switch
+        {
+            AutoCheckState.Off => "Auto-check is off. Use Checked / Next item manually.",
+            AutoCheckState.Idle => "",
+            _ => message
+        };
+        if (state == AutoCheckState.Holding) DebugLog.Instance.Write("checklist", "auto-check holding: " + message);
     }
 
     private void OnReload(object sender, RoutedEventArgs e) => Reload();

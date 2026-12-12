@@ -15,7 +15,7 @@
     </GroupBox>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
       <StackPanel>
-        <p:ChecklistPanel />
+        <p:ChecklistPanel x:Name="ChecklistView"/>
         <p:SimConnectPanel x:Name="SimulatorSection"/>
         <p:SimBriefPanel />
         <p:PttPanel x:Name="PushToTalkSection"/>

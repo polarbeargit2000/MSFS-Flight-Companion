@@ -32,6 +32,12 @@
         <Button x:Name="ResetButton" Content="Reset section" Margin="24,0,0,0" Padding="14,6" Click="OnResetSection"/>
       </StackPanel>
 
+      <StackPanel Margin="0,8,0,0">
+        <CheckBox x:Name="AutoCheckBox" Content="Auto-check from simulator (simvar / lvar)" IsChecked="True"
+                  Checked="OnAutoCheckChanged" Unchecked="OnAutoCheckChanged"/>
+        <TextBlock x:Name="AutoStatusText" Margin="0,2,0,0" Foreground="Gray" TextWrapping="Wrap"/>
+      </StackPanel>
+
       <ListBox x:Name="ItemList" Height="160" Margin="0,8,0,0" FontFamily="Consolas" FontSize="12" SelectionChanged="OnItemListChanged"/>
       <TextBlock x:Name="StatusText" Margin="0,6,0,0" Foreground="Gray" TextWrapping="Wrap"/>
     </StackPanel>

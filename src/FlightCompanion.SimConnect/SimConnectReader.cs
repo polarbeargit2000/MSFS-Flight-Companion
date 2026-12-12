@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using Microsoft.FlightSimulator.SimConnect;
 
@@ -16,6 +17,19 @@ public sealed class SimConnectReader : IDisposable
 
     private readonly CancellationTokenSource _cts = new();
     private Task? _task;
+
+    // On-demand variable reads (see ReadVariableAsync). Requests are queued by any thread and served by the SimConnect thread.
+    private sealed record PendingRead(string Name, string Unit, TaskCompletionSource<VariableReading> Completion)
+    {
+        public DateTime DeadlineUtc { get; init; }
+        public int DefinitionId { get; set; }
+    }
+
+    private static readonly TimeSpan ReadTimeout = TimeSpan.FromSeconds(2.5);
+    private readonly ConcurrentQueue<PendingRead> _readQueue = new();
+    private volatile bool _connected;
+    private string? _lastException;
+    private DateTime _lastExceptionUtc;
 
     public double PollHz { get; set; } = 1;
 
@@ -48,14 +62,33 @@ public sealed class SimConnectReader : IDisposable
         using var wake = new AutoResetEvent(false);
         var sc = new SimConnect("FlightCompanion", IntPtr.Zero, 0, wake, 0);
         var quit = false;
+        var inFlight = new Dictionary<uint, PendingRead>();
         try
         {
             sc.OnRecvQuit += (_, _) => quit = true;
+            // Per-session state for on-demand reads: one data definition per variable, one request id per read.
+            var definitions = new Dictionary<string, int>();
+            var nextDefinition = 1;
+            uint nextRequest = 1;
+
             sc.OnRecvException += (_, e) =>
-                Error?.Invoke($"SimConnect exception {(SIMCONNECT_EXCEPTION)e.dwException}");
+            {
+                var text = $"SimConnect exception {(SIMCONNECT_EXCEPTION)e.dwException}";
+                _lastException = text;
+                _lastExceptionUtc = DateTime.UtcNow;
+                Error?.Invoke(text);
+            };
             sc.OnRecvSimobjectDataBytype += (_, e) =>
             {
-                if (e.dwData is { Length: > 0 } && e.dwData[0] is SimData d) Snapshot?.Invoke(ToSnapshot(d));
+                if (e.dwData is not { Length: > 0 }) return;
+                if (e.dwRequestID == (uint)ReqId.Main)
+                {
+                    if (e.dwData[0] is SimData d) Snapshot?.Invoke(ToSnapshot(d));
+                }
+                else if (inFlight.Remove(e.dwRequestID, out var read) && e.dwData[0] is SingleValue v)
+                {
+                    read.Completion.TrySetResult(VariableReading.Success(v.Value));
+                }
             };
 
             void Def(string name, string? unit, SIMCONNECT_DATATYPE type) =>
@@ -85,6 +118,7 @@ public sealed class SimConnectReader : IDisposable
             Def("SIM ON GROUND", "bool", SIMCONNECT_DATATYPE.FLOAT64);
             sc.RegisterDataDefineStruct<SimData>(DefId.Main);
 
+            _connected = true;
             StateChanged?.Invoke(SimConnectionState.Connected, null);
 
             var clock = Stopwatch.StartNew();
@@ -96,12 +130,97 @@ public sealed class SimConnectReader : IDisposable
                     sc.RequestDataOnSimObjectType(ReqId.Main, DefId.Main, 0, SIMCONNECT_SIMOBJECT_TYPE.USER);
                     nextPoll = clock.Elapsed.TotalSeconds + 1.0 / Math.Max(0.1, PollHz);
                 }
+                ServeReads();
                 wake.WaitOne(50);
                 sc.ReceiveMessage();
+                ExpireReads();
+            }
+
+            // Registers a definition for a variable the first time it is read, then requests its value.
+            void ServeReads()
+            {
+                while (_readQueue.TryDequeue(out var read))
+                {
+                    try
+                    {
+                        var key = read.Name + "|" + read.Unit;
+                        if (!definitions.TryGetValue(key, out var def))
+                        {
+                            def = nextDefinition++;
+                            sc.AddToDataDefinition((DefId)def, read.Name, read.Unit, SIMCONNECT_DATATYPE.FLOAT64, 0f, SimConnect.SIMCONNECT_UNUSED);
+                            sc.RegisterDataDefineStruct<SingleValue>((DefId)def);
+                            definitions[key] = def;
+                        }
+                        read.DefinitionId = def;
+                        var id = nextRequest++;
+                        inFlight[id] = read with { DeadlineUtc = DateTime.UtcNow + ReadTimeout };
+                        sc.RequestDataOnSimObjectType((ReqId)id, (DefId)def, 0, SIMCONNECT_SIMOBJECT_TYPE.USER);
+                    }
+                    catch (Exception ex)
+                    {
+                        read.Completion.TrySetResult(VariableReading.Fail(ex.Message));
+                    }
+                }
+            }
+
+            // A variable the sim does not know never answers: fail it after the timeout and forget its definition so a retry starts clean.
+            void ExpireReads()
+            {
+                if (inFlight.Count == 0) return;
+                var now = DateTime.UtcNow;
+                foreach (var (id, read) in inFlight.Where(kv => kv.Value.DeadlineUtc <= now).ToList())
+                {
+                    inFlight.Remove(id);
+                    var key = read.Name + "|" + read.Unit;
+                    if (definitions.Remove(key))
+                    {
+                        try { sc.ClearDataDefinition((DefId)read.DefinitionId); } catch { /* best effort */ }
+                    }
+                    var recent = _lastException is not null && now - _lastExceptionUtc < ReadTimeout + TimeSpan.FromSeconds(1);
+                    read.Completion.TrySetResult(VariableReading.Fail(
+                        "no data returned (unknown variable or unit)" + (recent ? $"; last SimConnect error: {_lastException}" : "")));
+                }
             }
         }
-        finally { sc.Dispose(); }
+        finally
+        {
+            _connected = false;
+            FailAllReads("not connected to MSFS");
+            foreach (var read in inFlight.Values) read.Completion.TrySetResult(VariableReading.Fail("not connected to MSFS"));
+            sc.Dispose();
+        }
         return quit ? "MSFS closed the connection." : null;
+    }
+
+    private void FailAllReads(string reason)
+    {
+        while (_readQueue.TryDequeue(out var read)) read.Completion.TrySetResult(VariableReading.Fail(reason));
+    }
+
+    /// <summary>
+    /// Reads one simulator variable once. kind is "simvar" or "lvar"; unit defaults to "number".
+    /// Simvar names are given as in the SDK (for example "BRAKE PARKING POSITION", an optional "A:" prefix is accepted);
+    /// local variables are read as "L:Name". Fails (Ok = false) when not connected, when the variable is unknown, or on timeout.
+    /// Note: MSFS returns 0 for an L:var that does not exist, so a misspelled lvar reads as 0 rather than failing.
+    /// </summary>
+    public async Task<VariableReading> ReadVariableAsync(string kind, string name, string? unit)
+    {
+        if (!_connected) return VariableReading.Fail("not connected to MSFS");
+
+        var trimmed = (name ?? "").Trim();
+        if (trimmed.Length == 0) return VariableReading.Fail("no variable name");
+
+        string fullName;
+        if (string.Equals(kind, "lvar", StringComparison.OrdinalIgnoreCase))
+            fullName = trimmed.StartsWith("L:", StringComparison.OrdinalIgnoreCase) ? trimmed : "L:" + trimmed;
+        else
+            fullName = trimmed.StartsWith("A:", StringComparison.OrdinalIgnoreCase) ? trimmed[2..].TrimStart() : trimmed;
+
+        var completion = new TaskCompletionSource<VariableReading>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _readQueue.Enqueue(new PendingRead(fullName, string.IsNullOrWhiteSpace(unit) ? "number" : unit.Trim(), completion));
+
+        try { return await completion.Task.WaitAsync(ReadTimeout + TimeSpan.FromSeconds(2.5)); }
+        catch (TimeoutException) { return VariableReading.Fail("timed out"); }
     }
 
     private TelemetrySnapshot ToSnapshot(SimData d) => new(

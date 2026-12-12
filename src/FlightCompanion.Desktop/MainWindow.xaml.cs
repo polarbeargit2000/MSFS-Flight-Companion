@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Windows;
+using FlightCompanion.Checklist;
 using FlightCompanion.Logging;
 
 namespace FlightCompanion.Desktop;
@@ -32,6 +33,13 @@ public partial class MainWindow : Window
         {
             DebugLog.Instance.Write("app", "PTT up -> microphone stop");
             MicrophoneSection.StopRecording();
+        };
+
+        // Checklist auto-check reads each step's simvar/lvar from the SimConnect module.
+        ChecklistView.ReadVariable = async confirm =>
+        {
+            var reading = await SimulatorSection.ReadVariableAsync(confirm.Kind, confirm.Name, confirm.Unit);
+            return new ConfirmReading(reading.Ok, reading.Value, reading.Error);
         };
 
         Closed += (_, _) =>

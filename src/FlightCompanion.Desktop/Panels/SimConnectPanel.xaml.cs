@@ -27,6 +27,12 @@ public partial class SimConnectPanel : UserControl
         _reader.Start();
     }
 
+    /// <summary>Reads one simulator variable on demand (used by the host to feed checklist auto-check).</summary>
+    public Task<VariableReading> ReadVariableAsync(string kind, string name, string? unit) =>
+        _reader is null
+            ? Task.FromResult(VariableReading.Fail("SimConnect is not running"))
+            : _reader.ReadVariableAsync(kind, name, unit);
+
     public void Shutdown()
     {
         _reader?.Dispose();
