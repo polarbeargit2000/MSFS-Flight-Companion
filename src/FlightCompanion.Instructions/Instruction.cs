@@ -6,9 +6,9 @@ public enum InstructionCategory { FlightAttitude, Waypoint, Taxi, Atc }
 
 public enum InstructionStatus
 {
-    /// <summary>No target has been entered, so the instruction is not tracked.</summary>
+    /// <summary>No target applies to this step (none set here, none carried over), so nothing is tracked.</summary>
     NotSet,
-    /// <summary>A target is set but there is no fresh simulator data to compare it with.</summary>
+    /// <summary>A target applies but there is no fresh simulator data to compare it with.</summary>
     NoData,
     Matching,
     NotMatching
@@ -27,6 +27,9 @@ public enum Correction { None, TurnLeft, TurnRight, Climb, Descend, IncreaseSpee
 public readonly record struct FlightState(double HeadingDeg, double AirspeedKnots, double AltitudeFt, double VerticalSpeedFpm);
 
 /// <summary>The outcome of comparing one instruction with the flight state. Message is ready to show or speak.</summary>
+/// <param name="IsCarriedOver">The target comes from an earlier step because this step sets none.</param>
+/// <param name="IsGating">The target is set in this step and linked: it must be met before the sequence moves on.</param>
+/// <param name="OriginStep">1-based number of the step the target is set in.</param>
 public sealed record InstructionResult(
     string Id,
     InstructionCategory Category,
@@ -35,11 +38,15 @@ public sealed record InstructionResult(
     double? Target,
     double? Current,
     Correction Action,
-    string Message);
+    string Message,
+    bool IsCarriedOver = false,
+    bool IsGating = false,
+    int? OriginStep = null);
 
 /// <summary>
-/// One instruction with a single target value held in memory. Subclasses define the value's range, tolerance,
-/// formatting and how it is compared with the flight state. New categories add new subclasses.
+/// The definition of one kind of instruction: its range, tolerance, formatting and how a target is compared with the
+/// flight state. It holds no target itself: targets live in the steps of an <see cref="InstructionSequence"/>.
+/// New categories add new subclasses and register them in the <see cref="InstructionStore"/>.
 /// </summary>
 public abstract class Instruction
 {
@@ -53,37 +60,31 @@ public abstract class Instruction
     /// <summary>How far the aircraft may be from the target and still count as matching.</summary>
     public double Tolerance { get; set; }
 
-    /// <summary>The target, or null when not set.</summary>
-    public double? Target { get; private set; }
-
-    public bool IsSet => Target.HasValue;
-
     /// <summary>Text for a value of this instruction, for example "090°" or "+500 fpm".</summary>
     public abstract string Format(double value);
 
-    /// <summary>Sets the target. Returns false and a message for the user when the value is not acceptable.</summary>
-    public bool TrySet(double value, out string error)
+    /// <summary>Checks a value typed by the user. Returns false and a message for the user when it is not acceptable.</summary>
+    public bool TryNormalize(double value, out double normalized, out string error)
     {
         if (double.IsNaN(value) || double.IsInfinity(value) || value < MinValue || value > MaxValue)
         {
+            normalized = 0;
             error = $"{Name} must be {Num(MinValue)} to {Num(MaxValue)} {Unit}";
             return false;
         }
-        Target = Normalize(value);
+        normalized = Normalize(value);
         error = "";
         return true;
     }
 
-    public void Clear() => Target = null;
-
-    /// <summary>Compares the target with the flight state. A null state means there is no fresh simulator data.</summary>
-    public InstructionResult Evaluate(FlightState? state)
+    /// <summary>Compares a target with the flight state. A null target means none applies; a null state means no fresh simulator data.</summary>
+    public InstructionResult Evaluate(double? target, FlightState? state)
     {
-        if (Target is not { } target)
+        if (target is not { } t)
             return Result(InstructionStatus.NotSet, null, null, Correction.None, "No target set");
         if (state is not { } s)
-            return Result(InstructionStatus.NoData, target, null, Correction.None, "No simulator data");
-        return Check(target, s);
+            return Result(InstructionStatus.NoData, t, null, Correction.None, "No simulator data");
+        return Check(t, s);
     }
 
     protected abstract InstructionResult Check(double target, FlightState state);

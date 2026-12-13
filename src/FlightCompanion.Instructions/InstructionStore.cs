@@ -1,8 +1,9 @@
 namespace FlightCompanion.Instructions;
 
 /// <summary>
-/// The instructions held in memory, grouped by category. Nothing is saved to disk.
-/// Flight attitude is built; waypoint, taxi and ATC instructions are added here later with <see cref="Add"/>.
+/// The instruction definitions, grouped by category. The values for them live in the steps of an
+/// <see cref="InstructionSequence"/>. Flight attitude is built; waypoint, taxi and ATC instructions are added here
+/// later with <see cref="Add"/>, and every step then covers them automatically.
 /// </summary>
 public sealed class InstructionStore
 {
@@ -25,13 +26,10 @@ public sealed class InstructionStore
 
     public IEnumerable<Instruction> InCategory(InstructionCategory category) => _all.Where(i => i.Category == category);
 
+    public Instruction? Find(string id) => _all.FirstOrDefault(i => i.Id == id);
+
     /// <summary>Registers a new instruction (for categories built later). Ids must be unique.</summary>
     public void Add(Instruction instruction) => Register(instruction);
-
-    public void ClearAll()
-    {
-        foreach (var instruction in _all) instruction.Clear();
-    }
 
     private T Register<T>(T instruction) where T : Instruction
     {

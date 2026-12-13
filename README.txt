@@ -5,4 +5,4 @@ PTT
 Checklist reader
 Auto Checklist
 Airport lookup (offline database)
-Flight attitude instructions (heading, airspeed, altitude, vertical speed)
+Instruction steps with carry-over and linked instructions (flight attitude built; waypoint, taxi, ATC later)
