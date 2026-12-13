@@ -8,6 +8,7 @@
   <ItemGroup>
     <ProjectReference Include="..\FlightCompanion.Airports\FlightCompanion.Airports.csproj" />
     <ProjectReference Include="..\FlightCompanion.Checklist\FlightCompanion.Checklist.csproj" />
+    <ProjectReference Include="..\FlightCompanion.Instructions\FlightCompanion.Instructions.csproj" />
     <ProjectReference Include="..\FlightCompanion.Logging\FlightCompanion.Logging.csproj" />
     <ProjectReference Include="..\FlightCompanion.SimConnect\FlightCompanion.SimConnect.csproj" />
     <ProjectReference Include="..\FlightCompanion.SimBrief\FlightCompanion.SimBrief.csproj" />

@@ -39,6 +39,11 @@ public partial class MainWindow : Window
         SimulatorSection.SnapshotReceived += snapshot =>
             AirportView.Update(snapshot.Latitude, snapshot.Longitude, snapshot.OnGround);
 
+        // The simulator values the flight attitude instructions are tracked against.
+        SimulatorSection.SnapshotReceived += snapshot =>
+            InstructionsView.Update(snapshot.MagneticHeadingDeg, snapshot.KiasKnots,
+                snapshot.IndicatedAltitudeFt, snapshot.VerticalSpeedFpm);
+
         // Checklist auto-check reads each step's simvar/lvar from the SimConnect module.
         ChecklistView.ReadVariable = async confirm =>
         {

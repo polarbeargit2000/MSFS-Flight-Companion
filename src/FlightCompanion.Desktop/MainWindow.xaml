@@ -16,6 +16,7 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
       <StackPanel>
         <p:ChecklistPanel x:Name="ChecklistView"/>
+        <p:InstructionsPanel x:Name="InstructionsView"/>
         <p:SimConnectPanel x:Name="SimulatorSection"/>
         <p:AirportPanel x:Name="AirportView"/>
         <p:SimBriefPanel />
