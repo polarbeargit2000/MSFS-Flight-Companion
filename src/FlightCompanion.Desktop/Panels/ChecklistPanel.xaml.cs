@@ -20,7 +20,7 @@ public partial class ChecklistPanel : UserControl
 {
     private static string ChecklistDir => AppPaths.ChecklistDir;
 
-    private static readonly TimeSpan AutoCheckInterval = TimeSpan.FromMilliseconds(600);
+    private static readonly TimeSpan AutoCheckInterval = AppTiming.ChecklistAutoCheck;
 
     private readonly ChecklistSession _session = new();
     private readonly AutoCheckRunner _auto;

@@ -19,7 +19,7 @@ namespace FlightCompanion.Desktop.Panels;
 /// </summary>
 public partial class InstructionsPanel : UserControl
 {
-    private static readonly TimeSpan EvaluateInterval = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan EvaluateInterval = AppTiming.InstructionCheck;
 
     private readonly InstructionStore _store = new();
     private readonly InstructionMonitor _monitor;
@@ -31,7 +31,7 @@ public partial class InstructionsPanel : UserControl
 
     public InstructionsPanel()
     {
-        _monitor = new InstructionMonitor(_store);
+        _monitor = new InstructionMonitor(_store) { StaleAfter = AppTiming.InstructionDataStaleAfter };
         _monitor.ResultChanged += result =>
             DebugLog.Instance.Write("instruction", $"{result.Name}: {result.Status} - {result.Message}");
 

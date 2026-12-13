@@ -26,7 +26,7 @@ public partial class PttPanel : UserControl
     {
         if (_ptt is not null) return;
 
-        _ptt = new PttController(new WinmmButtonSource(), AppPaths.PttBindingsPath);
+        _ptt = new PttController(new WinmmButtonSource(AppTiming.PttButtonPoll, AppTiming.PttDeviceScan), AppPaths.PttBindingsPath);
         _ptt.StateChanged += () => Dispatcher.InvokeAsync(Refresh);
         _ptt.ButtonSeen += ev => Dispatcher.InvokeAsync(() =>
             LastButtonText.Text = $"Last button: {ev.Device.Name} #{ev.Button} {(ev.Pressed ? "down" : "up")}");

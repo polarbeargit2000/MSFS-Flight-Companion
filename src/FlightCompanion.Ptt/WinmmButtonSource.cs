@@ -11,8 +11,18 @@ public sealed class WinmmButtonSource : IButtonSource
 {
     private readonly CancellationTokenSource _cts = new();
     private readonly uint[] _prev = new uint[16];
+    private readonly TimeSpan _pollInterval;
+    private readonly TimeSpan _scanInterval;
     private volatile IReadOnlyList<ControllerInfo> _devices = Array.Empty<ControllerInfo>();
     private Task? _task;
+
+    /// <param name="pollInterval">How often the buttons are read. Keep it short (default 5 ms): a press shorter than this is missed.</param>
+    /// <param name="scanInterval">How often the list of attached controllers is refreshed (default 2 s).</param>
+    public WinmmButtonSource(TimeSpan? pollInterval = null, TimeSpan? scanInterval = null)
+    {
+        _pollInterval = pollInterval is { } p && p > TimeSpan.Zero ? p : TimeSpan.FromMilliseconds(5);
+        _scanInterval = scanInterval is { } s && s > TimeSpan.Zero ? s : TimeSpan.FromSeconds(2);
+    }
 
     public IReadOnlyList<ControllerInfo> Devices => _devices;
     public event Action<ButtonEvent>? ButtonChanged;
@@ -27,11 +37,11 @@ public sealed class WinmmButtonSource : IButtonSource
         {
             try
             {
-                if (DateTime.UtcNow >= nextScan) { Scan(); nextScan = DateTime.UtcNow.AddSeconds(2); }
+                if (DateTime.UtcNow >= nextScan) { Scan(); nextScan = DateTime.UtcNow + _scanInterval; }
                 foreach (var d in _devices) Poll(d);
             }
             catch (Exception) { /* keep polling; a bad device must not kill input */ }
-            Thread.Sleep(5);
+            Thread.Sleep(_pollInterval);
         }
     }
 

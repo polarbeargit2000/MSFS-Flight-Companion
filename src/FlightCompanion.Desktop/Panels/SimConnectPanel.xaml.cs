@@ -23,7 +23,7 @@ public partial class SimConnectPanel : UserControl
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
         if (_reader is not null) return;
-        _reader = new SimConnectReader();
+        _reader = new SimConnectReader { PollHz = AppTiming.SimConnectPollHz };
         _reader.StateChanged += (state, message) => Dispatcher.InvokeAsync(() => OnState(state, message));
         _reader.Snapshot += snapshot => Dispatcher.InvokeAsync(() => OnSnapshot(snapshot));
         _reader.Error += message => Dispatcher.InvokeAsync(() => OnError(message));   // <-- add this line

@@ -130,7 +130,7 @@ public sealed class SimConnectReader : IDisposable
                 if (clock.Elapsed.TotalSeconds >= nextPoll)
                 {
                     sc.RequestDataOnSimObjectType(ReqId.Main, DefId.Main, 0, SIMCONNECT_SIMOBJECT_TYPE.USER);
-                    nextPoll = clock.Elapsed.TotalSeconds + 1.0 / Math.Max(0.1, PollHz);
+                    nextPoll = clock.Elapsed.TotalSeconds + 1.0 / Math.Max(0.01, PollHz);
                 }
                 ServeReads();
                 wake.WaitOne(50);

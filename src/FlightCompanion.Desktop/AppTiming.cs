@@ -1,0 +1,52 @@
+namespace FlightCompanion.Desktop;
+
+/// <summary>
+/// Every timing in the app, in one place. The host reads these when it creates each panel and module,
+/// so the modules themselves hold no hard-coded rates. Change a value here and rebuild.
+/// </summary>
+public static class AppTiming
+{
+    /// <summary>The shared rate for retrieving data. The three data settings below default to it.</summary>
+    public static readonly TimeSpan DataInterval = TimeSpan.FromSeconds(5);
+
+    // ---- Data retrieval (default: every DataInterval) ----
+
+    /// <summary>
+    /// How often SimConnect is asked for a telemetry snapshot. The airport lookup has no timer of its own:
+    /// it runs once per snapshot, so it follows this value. The telemetry window updates at this rate too.
+    /// The first snapshot arrives as soon as MSFS connects. The slowest rate the reader allows is once per 100 s.
+    /// </summary>
+    public static readonly TimeSpan SimConnectPoll = DataInterval;
+
+    /// <summary>How often the instructions are compared with the latest snapshot. Setting or clearing a target checks at once.</summary>
+    public static readonly TimeSpan InstructionCheck = DataInterval;
+
+    /// <summary>
+    /// How often checklist auto-check looks at the current line (it reads the variable on demand and checks one line per tick),
+    /// so a section of N lines takes about N times this.
+    /// </summary>
+    public static readonly TimeSpan ChecklistAutoCheck = DataInterval;
+
+    // ---- Derived ----
+
+    /// <summary>
+    /// How old a snapshot may be before the instructions report NO DATA instead of judging against it.
+    /// Two polls (at least 3 s), so a single late snapshot does not flip the status.
+    /// </summary>
+    public static readonly TimeSpan InstructionDataStaleAfter =
+        TimeSpan.FromSeconds(Math.Max(3, 2 * SimConnectPoll.TotalSeconds));
+
+    /// <summary>SimConnectPoll as the reader's polls-per-second setting.</summary>
+    public static double SimConnectPollHz => 1.0 / Math.Max(0.01, SimConnectPoll.TotalSeconds);
+
+    // ---- Input handling (not data retrieval: keep these short) ----
+
+    /// <summary>
+    /// How often the game controllers are read for the push-to-talk button. Keep this at a few milliseconds:
+    /// a press shorter than the interval would be missed completely.
+    /// </summary>
+    public static readonly TimeSpan PttButtonPoll = TimeSpan.FromMilliseconds(5);
+
+    /// <summary>How often the list of attached game controllers is refreshed.</summary>
+    public static readonly TimeSpan PttDeviceScan = TimeSpan.FromSeconds(2);
+}
