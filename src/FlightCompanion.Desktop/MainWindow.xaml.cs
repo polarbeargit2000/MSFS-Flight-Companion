@@ -35,6 +35,10 @@ public partial class MainWindow : Window
             MicrophoneSection.StopRecording();
         };
 
+        // The simulator position feeds the offline airport lookup.
+        SimulatorSection.SnapshotReceived += snapshot =>
+            AirportView.Update(snapshot.Latitude, snapshot.Longitude, snapshot.OnGround);
+
         // Checklist auto-check reads each step's simvar/lvar from the SimConnect module.
         ChecklistView.ReadVariable = async confirm =>
         {

@@ -11,6 +11,9 @@ public partial class SimConnectPanel : UserControl
     private SimConnectReader? _reader;
     private string? _lastTitle;
 
+    /// <summary>Raised on the UI thread for every telemetry snapshot, so the host can pass it to other modules.</summary>
+    public event Action<TelemetrySnapshot>? SnapshotReceived;
+
     public SimConnectPanel()
     {
         InitializeComponent();
@@ -55,6 +58,8 @@ public partial class SimConnectPanel : UserControl
 
     private void OnSnapshot(TelemetrySnapshot s)
     {
+        SnapshotReceived?.Invoke(s);
+
         FieldsBox.Text = string.Join(Environment.NewLine, new[]
         {
             $"Plane title       {Or(s.Identity.SimTitle)}",

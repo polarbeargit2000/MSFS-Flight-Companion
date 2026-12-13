@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/FlightCompanion.Airports/FlightCompanion.Airports.csproj" />
     <Project Path="src/FlightCompanion.Checklist/FlightCompanion.Checklist.csproj" />
     <Project Path="src/FlightCompanion.Desktop/FlightCompanion.Desktop.csproj" />
     <Project Path="src/FlightCompanion.Logging/FlightCompanion.Logging.csproj" />

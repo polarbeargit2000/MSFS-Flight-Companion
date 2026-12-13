@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Offline airport data, compiled into the assembly so the module needs no files or network at run time. -->
+    <EmbeddedResource Include="Data\airports.tsv.gz" LogicalName="airports.tsv.gz" />
+  </ItemGroup>
+</Project>

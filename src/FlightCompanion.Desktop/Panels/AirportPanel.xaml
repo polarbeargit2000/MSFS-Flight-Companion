@@ -1,0 +1,13 @@
+<UserControl x:Class="FlightCompanion.Desktop.Panels.AirportPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <GroupBox Header="Current airport (offline database)" Margin="0,0,0,8">
+    <StackPanel Margin="8">
+      <TextBlock x:Name="CurrentText" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" Text="Waiting for position..."/>
+      <TextBlock x:Name="DetailText" FontFamily="Consolas" Margin="0,4,0,0" TextWrapping="Wrap"/>
+      <TextBlock Text="Nearest airports" Foreground="Gray" Margin="0,8,0,0"/>
+      <TextBlock x:Name="NearbyText" FontFamily="Consolas" TextWrapping="Wrap"/>
+      <TextBlock x:Name="StatusText" Foreground="Gray" Margin="0,6,0,0" TextWrapping="Wrap"/>
+    </StackPanel>
+  </GroupBox>
+</UserControl>
