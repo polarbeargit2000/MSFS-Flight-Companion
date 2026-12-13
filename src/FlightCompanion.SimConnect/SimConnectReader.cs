@@ -10,7 +10,7 @@ public enum SimConnectionState { Disconnected, Connecting, Connected }
 /// Read-only, out-of-process SimConnect client. Connects, polls at PollHz, and reconnects automatically.
 /// Uses an event handle instead of a window, so no UI thread is involved.
 /// </summary>
-public sealed class SimConnectReader : IDisposable
+public sealed partial class SimConnectReader : IDisposable
 {
     private enum DefId { Main }
     private enum ReqId { Main }
@@ -119,6 +119,7 @@ public sealed class SimConnectReader : IDisposable
             Def("DELTA HEADING RATE", "degrees per second", SIMCONNECT_DATATYPE.FLOAT64);
             Def("SIM ON GROUND", "bool", SIMCONNECT_DATATYPE.FLOAT64);
             sc.RegisterDataDefineStruct<SimData>(DefId.Main);
+            RegisterFacilityDefinitions(sc);
 
             _connected = true;
             StateChanged?.Invoke(SimConnectionState.Connected, null);
@@ -133,9 +134,11 @@ public sealed class SimConnectReader : IDisposable
                     nextPoll = clock.Elapsed.TotalSeconds + 1.0 / Math.Max(0.01, PollHz);
                 }
                 ServeReads();
+                ServeFacility(sc);
                 wake.WaitOne(50);
                 sc.ReceiveMessage();
                 ExpireReads();
+                ExpireFacility();
             }
 
             // Registers a definition for a variable the first time it is read, then requests its value.
@@ -188,6 +191,7 @@ public sealed class SimConnectReader : IDisposable
         {
             _connected = false;
             FailAllReads("not connected to MSFS");
+            FailAllFacility("not connected to MSFS");
             foreach (var read in inFlight.Values) read.Completion.TrySetResult(VariableReading.Fail("not connected to MSFS"));
             sc.Dispose();
         }

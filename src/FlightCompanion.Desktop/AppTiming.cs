@@ -27,6 +27,16 @@ public static class AppTiming
     /// </summary>
     public static readonly TimeSpan ChecklistAutoCheck = DataInterval;
 
+    /// <summary>
+    /// How often SimConnect is asked for a snapshot while the aircraft is on the ground, so the taxiway and runway
+    /// follow the aircraft closely (at 15 kt it moves about 8 m per second). In the air the rate is SimConnectPoll again.
+    /// Set it to DataInterval to keep the same rate on the ground.
+    /// </summary>
+    public static readonly TimeSpan GroundPoll = TimeSpan.FromSeconds(1);
+
+    /// <summary>How long to wait before asking the simulator again for an airport layout that could not be loaded.</summary>
+    public static readonly TimeSpan FacilityRetryAfter = TimeSpan.FromSeconds(30);
+
     // ---- Derived ----
 
     /// <summary>
@@ -38,6 +48,9 @@ public static class AppTiming
 
     /// <summary>SimConnectPoll as the reader's polls-per-second setting.</summary>
     public static double SimConnectPollHz => 1.0 / Math.Max(0.01, SimConnectPoll.TotalSeconds);
+
+    /// <summary>GroundPoll as the reader's polls-per-second setting.</summary>
+    public static double GroundPollHz => 1.0 / Math.Max(0.01, GroundPoll.TotalSeconds);
 
     // ---- Input handling (not data retrieval: keep these short) ----
 

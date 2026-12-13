@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Windows;
 using FlightCompanion.Checklist;
+using FlightCompanion.Desktop.Panels;
 using FlightCompanion.Logging;
 
 namespace FlightCompanion.Desktop;
@@ -38,6 +39,22 @@ public partial class MainWindow : Window
         // The simulator position feeds the offline airport lookup.
         SimulatorSection.SnapshotReceived += snapshot =>
             AirportView.Update(snapshot.Latitude, snapshot.Longitude, snapshot.OnGround);
+
+        // On the ground, the position and heading feed the taxiway and runway lookup. The airport comes from the airport
+        // lookup above (subscribed first, so it is already up to date for this snapshot). On the ground the simulator is polled faster.
+        GroundView.LoadLayout = async icao =>
+        {
+            var result = await SimulatorSection.ReadAirportFacilityAsync(icao);
+            return result.Ok && result.Facility is { } facility
+                ? new LayoutLoad(FacilityMapper.ToLayout(facility), null)
+                : new LayoutLoad(null, result.Error);
+        };
+        SimulatorSection.SnapshotReceived += snapshot =>
+        {
+            GroundView.Update(AirportView.CurrentAirport?.Ident, snapshot.Latitude, snapshot.Longitude,
+                snapshot.TrueHeadingDeg, snapshot.MagneticHeadingDeg, snapshot.GroundSpeedKnots, snapshot.OnGround);
+            SimulatorSection.SetPollHz(snapshot.OnGround ? AppTiming.GroundPollHz : AppTiming.SimConnectPollHz);
+        };
 
         // The simulator values the flight attitude instructions are tracked against.
         SimulatorSection.SnapshotReceived += snapshot =>

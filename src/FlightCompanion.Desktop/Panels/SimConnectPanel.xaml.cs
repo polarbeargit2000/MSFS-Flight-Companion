@@ -36,6 +36,18 @@ public partial class SimConnectPanel : UserControl
             ? Task.FromResult(VariableReading.Fail("SimConnect is not running"))
             : _reader.ReadVariableAsync(kind, name, unit);
 
+    /// <summary>Reads the ground layout (runways and taxiways) of one airport from the simulator's scenery.</summary>
+    public Task<FacilityResult> ReadAirportFacilityAsync(string icao) =>
+        _reader is null
+            ? Task.FromResult(FacilityResult.Fail("SimConnect is not running"))
+            : _reader.ReadAirportFacilityAsync(icao);
+
+    /// <summary>Changes how often telemetry snapshots are requested. Takes effect after the current interval.</summary>
+    public void SetPollHz(double hz)
+    {
+        if (_reader is not null) _reader.PollHz = hz;
+    }
+
     public void Shutdown()
     {
         _reader?.Dispose();

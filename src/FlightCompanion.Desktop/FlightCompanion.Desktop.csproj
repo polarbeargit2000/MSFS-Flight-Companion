@@ -12,6 +12,7 @@
     <ProjectReference Include="..\FlightCompanion.Logging\FlightCompanion.Logging.csproj" />
     <ProjectReference Include="..\FlightCompanion.SimConnect\FlightCompanion.SimConnect.csproj" />
     <ProjectReference Include="..\FlightCompanion.SimBrief\FlightCompanion.SimBrief.csproj" />
+    <ProjectReference Include="..\FlightCompanion.Taxiways\FlightCompanion.Taxiways.csproj" />
     <ProjectReference Include="..\FlightCompanion.Ptt\FlightCompanion.Ptt.csproj" />
     <ProjectReference Include="..\FlightCompanion.Mic\FlightCompanion.Mic.csproj" />
   </ItemGroup>

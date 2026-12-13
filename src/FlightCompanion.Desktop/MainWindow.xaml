@@ -19,6 +19,7 @@
         <p:InstructionsPanel x:Name="InstructionsView"/>
         <p:SimConnectPanel x:Name="SimulatorSection"/>
         <p:AirportPanel x:Name="AirportView"/>
+        <p:GroundPanel x:Name="GroundView"/>
         <p:SimBriefPanel />
         <p:PttPanel x:Name="PushToTalkSection"/>
         <p:MicPanel x:Name="MicrophoneSection"/>
