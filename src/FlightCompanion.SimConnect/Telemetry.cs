@@ -6,11 +6,13 @@ public sealed record AircraftIdentity(
     string? AtcModel,
     string? AtcId,
     string? AtcAirline,
-    string? AtcFlightNumber);
+    string? AtcFlightNumber,
+    string? Category = null);
 
 /// <summary>
 /// Aviation sign convention: pitch nose-up positive, bank right-wing-down positive.
 /// Headings and track in degrees, magnetic unless named True.
+/// AbsoluteAltitudeFt is true altitude above mean sea level (simvar PLANE ALTITUDE).
 /// </summary>
 public sealed record TelemetrySnapshot(
     DateTime TimestampUtc,
@@ -30,4 +32,5 @@ public sealed record TelemetrySnapshot(
     double TrueHeadingDeg,
     double GroundTrackMagneticDeg,
     double TurnRateDegPerSec,
-    bool OnGround);
+    bool OnGround,
+    double AbsoluteAltitudeFt = 0);

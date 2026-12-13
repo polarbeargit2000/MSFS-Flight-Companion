@@ -12,10 +12,12 @@ internal struct SimData
     [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string AtcId;
     [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 64)] public string AtcAirline;
     [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string AtcFlightNumber;
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string Category;
     public double Latitude;
     public double Longitude;
     public double IndAlt;
     public double PressAlt;
+    public double AbsAlt;
     public double Agl;
     public double Vs;
     public double Kias;

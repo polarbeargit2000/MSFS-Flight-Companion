@@ -100,10 +100,12 @@ public sealed class SimConnectReader : IDisposable
             Def("ATC ID", null, SIMCONNECT_DATATYPE.STRING32);
             Def("ATC AIRLINE", null, SIMCONNECT_DATATYPE.STRING64);
             Def("ATC FLIGHT NUMBER", null, SIMCONNECT_DATATYPE.STRING32);
+            Def("CATEGORY", null, SIMCONNECT_DATATYPE.STRING32);
             Def("PLANE LATITUDE", "degrees", SIMCONNECT_DATATYPE.FLOAT64);
             Def("PLANE LONGITUDE", "degrees", SIMCONNECT_DATATYPE.FLOAT64);
             Def("INDICATED ALTITUDE", "feet", SIMCONNECT_DATATYPE.FLOAT64);
             Def("PRESSURE ALTITUDE", "feet", SIMCONNECT_DATATYPE.FLOAT64);
+            Def("PLANE ALTITUDE", "feet", SIMCONNECT_DATATYPE.FLOAT64);   // absolute (true) altitude above mean sea level
             Def("PLANE ALT ABOVE GROUND", "feet", SIMCONNECT_DATATYPE.FLOAT64);
             Def("VERTICAL SPEED", "feet per minute", SIMCONNECT_DATATYPE.FLOAT64);
             Def("AIRSPEED INDICATED", "knots", SIMCONNECT_DATATYPE.FLOAT64);
@@ -226,11 +228,11 @@ public sealed class SimConnectReader : IDisposable
     private TelemetrySnapshot ToSnapshot(SimData d) => new(
         DateTime.UtcNow,
         new AircraftIdentity(Clean(d.Title), Clean(d.AtcType), Clean(d.AtcModel), Clean(d.AtcId),
-            Clean(d.AtcAirline), Clean(d.AtcFlightNumber)),
+            Clean(d.AtcAirline), Clean(d.AtcFlightNumber), Clean(d.Category)),
         d.Latitude, d.Longitude, d.IndAlt, d.PressAlt, d.Agl, d.Vs, d.Kias, d.Ktas, d.Gs,
         InvertPitch ? -d.Pitch : d.Pitch,
         InvertBank ? -d.Bank : d.Bank,
-        d.MagHdg, d.TrueHdg, d.Track, d.TurnRate, d.OnGround > 0.5);
+        d.MagHdg, d.TrueHdg, d.Track, d.TurnRate, d.OnGround > 0.5, d.AbsAlt);
 
     private static string? Clean(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
 

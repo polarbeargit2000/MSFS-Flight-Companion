@@ -57,16 +57,16 @@ public partial class SimConnectPanel : UserControl
     {
         FieldsBox.Text = string.Join(Environment.NewLine, new[]
         {
-            $"Aircraft    {Or(s.Identity.SimTitle)}",
-            $"ATC         {Or(s.Identity.AtcType)} {Or(s.Identity.AtcModel)}   id {Or(s.Identity.AtcId)}   airline {Or(s.Identity.AtcAirline)}   flight {Or(s.Identity.AtcFlightNumber)}",
-            $"Position    {s.Latitude:F5}, {s.Longitude:F5}",
-            $"Altitude    indicated {s.IndicatedAltitudeFt:F0} ft   pressure {s.PressureAltitudeFt:F0} ft   AGL {s.AglFt:F0} ft",
-            $"Speed       IAS {s.KiasKnots:F0} kt   TAS {s.KtasKnots:F0} kt   GS {s.GroundSpeedKnots:F0} kt",
-            $"Vertical    {s.VerticalSpeedFpm:F0} fpm",
-            $"Attitude    pitch {s.PitchDeg:F1}   bank {s.BankDeg:F1}",
-            $"Heading     magnetic {s.MagneticHeadingDeg:F0}   true {s.TrueHeadingDeg:F0}   track (mag) {s.GroundTrackMagneticDeg:F0}   turn {s.TurnRateDegPerSec:F1} deg/s",
-            $"On ground   {s.OnGround}",
-            $"Updated     {s.TimestampUtc:HH:mm:ss} UTC"
+            $"Plane title       {Or(s.Identity.SimTitle)}",
+            $"Category          {Or(s.Identity.Category)}",
+            $"ATC type          {Or(s.Identity.AtcType)}",
+            $"ATC model         {Or(s.Identity.AtcModel)}",
+            $"ATC id            {Or(s.Identity.AtcId)}",
+            $"Latitude          {s.Latitude:F5} deg",
+            $"Longitude         {s.Longitude:F5} deg",
+            $"Absolute altitude {s.AbsoluteAltitudeFt:F0} ft (MSL)",
+            $"Ground speed      {s.GroundSpeedKnots:F0} kt",
+            $"True heading      {s.TrueHeadingDeg:F0} deg"
         });
 
         if (s.Identity.SimTitle != _lastTitle)
