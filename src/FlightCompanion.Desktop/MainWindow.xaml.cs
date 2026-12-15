@@ -20,6 +20,9 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 
+        // The ATC panel compares its instruction with the sequence the instructions panel tracks.
+        AtcView.Attach(InstructionsView.Store, InstructionsView.Sequence);
+
         LogList.ItemsSource = _lines;
         LogFileText.Text = DebugLog.Instance.FilePath ?? "(log file unavailable)";
         DebugLog.Instance.LineWritten += OnLogLine;

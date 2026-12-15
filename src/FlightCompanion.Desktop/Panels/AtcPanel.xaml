@@ -1,0 +1,46 @@
+<UserControl x:Class="FlightCompanion.Desktop.Panels.AtcPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <GroupBox Header="ATC instructions (full instruction, step by step, final instruction)" Margin="0,0,0,8">
+    <StackPanel Margin="8">
+
+      <!-- Part 1: the full instruction. Rows are added in code, one input per variable, grouped like the instructions panel. -->
+      <TextBlock Text="1. Full instruction from ATC" FontWeight="SemiBold"/>
+      <TextBlock Foreground="Gray" TextWrapping="Wrap" Margin="0,2,0,0"
+                 Text="Fill in what ATC said and leave the rest blank. Set instruction checks it, splits it into steps and compares it with your sequence. Your sequence is not changed until you apply the final instruction."/>
+      <Grid x:Name="InputGrid" Margin="0,6,0,0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="110"/>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+      </Grid>
+
+      <WrapPanel Margin="0,8,0,0">
+        <Button x:Name="SetButton" Content="Set instruction" Padding="10,3,10,3" Margin="0,0,6,0" Click="OnSet"/>
+        <Button x:Name="ClearButton" Content="Clear" Padding="10,3,10,3" Margin="0,0,12,0" Click="OnClear"/>
+        <Button x:Name="CopyJsonButton" Content="Copy as JSON" Padding="10,3,10,3" Margin="0,0,6,0" Click="OnCopyJson"
+                ToolTip="The instruction in the fixed format. Speech recognition will produce this same JSON."/>
+        <Button x:Name="PasteJsonButton" Content="Paste JSON" Padding="10,3,10,3" Click="OnPasteJson"
+                ToolTip="Set the instruction from JSON on the clipboard, in the fixed format."/>
+      </WrapPanel>
+      <TextBlock x:Name="ErrorText" Foreground="Firebrick" TextWrapping="Wrap" Margin="0,6,0,0"/>
+      <TextBlock x:Name="FullText" TextWrapping="Wrap" Margin="0,6,0,0"/>
+
+      <!-- Part 2: the split. The ATC sequence, kept apart from your own sequence. -->
+      <TextBlock Text="2. Step by step (the ATC sequence, separate from your sequence)" FontWeight="SemiBold" Margin="0,14,0,0"/>
+      <StackPanel x:Name="StepsPanel" Margin="0,4,0,0"/>
+
+      <!-- Part 3: the comparison and the final instruction. -->
+      <TextBlock Text="3. Final instruction (ATC takes priority over your sequence)" FontWeight="SemiBold" Margin="0,14,0,0"/>
+      <StackPanel x:Name="ConflictsPanel" Margin="0,4,0,0"/>
+      <StackPanel x:Name="FinalPanel"/>
+      <DockPanel Margin="0,10,0,0">
+        <Button x:Name="ApplyButton" DockPanel.Dock="Left" Content="Apply to my sequence..." Padding="10,3,10,3" Margin="0,0,12,0" Click="OnApply"/>
+        <TextBlock x:Name="ApplyText" Foreground="Gray" TextWrapping="Wrap" VerticalAlignment="Center"/>
+      </DockPanel>
+      <TextBlock x:Name="ApplyResultText" TextWrapping="Wrap" Margin="0,6,0,0"/>
+    </StackPanel>
+  </GroupBox>
+</UserControl>

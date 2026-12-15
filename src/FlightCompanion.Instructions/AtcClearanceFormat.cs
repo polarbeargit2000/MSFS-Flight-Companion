@@ -310,7 +310,7 @@ public static class AtcClearanceFormat
     private static string LimitText(ValueLimit limit, string exact, string below, string above) =>
         limit switch { ValueLimit.AtOrBelow => below, ValueLimit.AtOrAbove => above, _ => exact };
 
-    private static string WaypointText(AtcWaypoint w)
+    internal static string WaypointText(AtcWaypoint w)
     {
         if (w.CrossLevel is not { } level) return w.Ident;
         var how = w.CrossLimit switch { ValueLimit.AtOrBelow => "at or below ", ValueLimit.AtOrAbove => "at or above ", _ => "at " };

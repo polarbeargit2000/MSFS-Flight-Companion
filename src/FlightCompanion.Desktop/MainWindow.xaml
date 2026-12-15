@@ -17,6 +17,7 @@
       <StackPanel>
         <p:ChecklistPanel x:Name="ChecklistView"/>
         <p:InstructionsPanel x:Name="InstructionsView"/>
+        <p:AtcPanel x:Name="AtcView"/>
         <p:SimConnectPanel x:Name="SimulatorSection"/>
         <p:AirportPanel x:Name="AirportView"/>
         <p:GroundPanel x:Name="GroundView"/>
