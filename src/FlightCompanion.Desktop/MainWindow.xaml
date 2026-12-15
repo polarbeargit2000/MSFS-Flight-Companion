@@ -15,13 +15,14 @@
     </GroupBox>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
       <StackPanel>
+        <p:LogbookPanel x:Name="LogbookView"/>
         <p:ChecklistPanel x:Name="ChecklistView"/>
         <p:InstructionsPanel x:Name="InstructionsView"/>
         <p:AtcPanel x:Name="AtcView"/>
         <p:SimConnectPanel x:Name="SimulatorSection"/>
         <p:AirportPanel x:Name="AirportView"/>
         <p:GroundPanel x:Name="GroundView"/>
-        <p:SimBriefPanel />
+        <p:SimBriefPanel x:Name="SimBriefView"/>
         <p:PttPanel x:Name="PushToTalkSection"/>
         <p:MicPanel x:Name="MicrophoneSection"/>
       </StackPanel>

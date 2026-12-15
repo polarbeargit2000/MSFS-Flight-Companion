@@ -3,7 +3,9 @@ using System.Diagnostics;
 using System.Windows;
 using FlightCompanion.Checklist;
 using FlightCompanion.Desktop.Panels;
+using FlightCompanion.Logbook;
 using FlightCompanion.Logging;
+using FlightCompanion.Sim;
 
 namespace FlightCompanion.Desktop;
 
@@ -15,6 +17,7 @@ public partial class MainWindow : Window
 {
     private const int MaxLogLines = 250;
     private readonly ObservableCollection<string> _lines = new();
+    private TelemetrySnapshot? _latestSnapshot;
 
     public MainWindow()
     {
@@ -64,6 +67,22 @@ public partial class MainWindow : Window
             InstructionsView.Update(snapshot.MagneticHeadingDeg, snapshot.KiasKnots,
                 snapshot.IndicatedAltitudeFt, snapshot.VerticalSpeedFpm);
 
+        // The logbook measures each flight from the snapshots. At Start log and End log it asks for the registration and callsign
+        // (from the latest SimBrief plan only), the airport the aircraft is in, and the position.
+        SimulatorSection.SnapshotReceived += snapshot =>
+        {
+            _latestSnapshot = snapshot;
+            LogbookView.Update(new LogSample(snapshot.TimestampUtc, snapshot.Latitude, snapshot.Longitude,
+                snapshot.AglFt, snapshot.FuelTotalGallons, snapshot.AnyEngineRunning));
+        };
+        LogbookView.GetContext = () =>
+        {
+            if (_latestSnapshot is not { } s) return null;
+            var plan = SimBriefView.LastPlan;
+            return new LogbookPanel.Context(plan?.Registration, plan?.Callsign, plan?.AircraftIcao, s.Identity.SimTitle,
+                AirportView.CurrentAirport?.Ident, s.Latitude, s.Longitude);
+        };
+
         // Checklist auto-check reads each step's simvar/lvar from the SimConnect module.
         ChecklistView.ReadVariable = async confirm =>
         {
@@ -74,6 +93,7 @@ public partial class MainWindow : Window
         Closed += (_, _) =>
         {
             DebugLog.Instance.LineWritten -= OnLogLine;
+            LogbookView.Shutdown();
             SimulatorSection.Shutdown();
             PushToTalkSection.Shutdown();
             MicrophoneSection.Shutdown();

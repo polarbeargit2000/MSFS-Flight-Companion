@@ -13,6 +13,7 @@ public sealed record AircraftIdentity(
 /// Aviation sign convention: pitch nose-up positive, bank right-wing-down positive.
 /// Headings and track in degrees, magnetic unless named True.
 /// AbsoluteAltitudeFt is true altitude above mean sea level (simvar PLANE ALTITUDE).
+/// FuelTotalGallons is total fuel on board in US gallons; AnyEngineRunning is true when any engine is combusting.
 /// </summary>
 public sealed record TelemetrySnapshot(
     DateTime TimestampUtc,
@@ -33,4 +34,6 @@ public sealed record TelemetrySnapshot(
     double GroundTrackMagneticDeg,
     double TurnRateDegPerSec,
     bool OnGround,
-    double AbsoluteAltitudeFt = 0);
+    double AbsoluteAltitudeFt = 0,
+    double FuelTotalGallons = 0,
+    bool AnyEngineRunning = false);

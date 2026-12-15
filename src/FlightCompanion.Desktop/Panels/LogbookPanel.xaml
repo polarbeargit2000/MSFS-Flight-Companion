@@ -1,0 +1,74 @@
+<UserControl x:Class="FlightCompanion.Desktop.Panels.LogbookPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <GroupBox Header="Flight logbook and hangar" Margin="0,0,0,8">
+    <TabControl Margin="8">
+
+      <TabItem Header="Flight">
+        <StackPanel Margin="8">
+          <WrapPanel>
+            <Button x:Name="StartButton" Content="Start log" FontSize="16" FontWeight="SemiBold" Padding="24,8" Margin="0,0,10,0" Click="OnStart"/>
+            <Button x:Name="EndButton" Content="End log" FontSize="16" FontWeight="SemiBold" Padding="24,8" IsEnabled="False" Click="OnEnd"/>
+          </WrapPanel>
+          <TextBlock x:Name="StateText" FontWeight="SemiBold" Margin="0,10,0,0" TextWrapping="Wrap" Text="No log running."/>
+          <TextBlock x:Name="LiveText" FontFamily="Consolas" Margin="0,6,0,0" TextWrapping="Wrap" Text="Waiting for telemetry..."/>
+          <TextBlock Foreground="Gray" Margin="0,8,0,0" TextWrapping="Wrap"
+                     Text="Start log takes the registration and callsign from the latest SimBrief plan (fetch it first). A log only becomes a logbook entry if the aircraft actually flew. End log closes it, so one session can hold several flights."/>
+        </StackPanel>
+      </TabItem>
+
+      <TabItem Header="Logbook">
+        <DataGrid x:Name="LogGrid" Height="300" Margin="0,8,0,0" AutoGenerateColumns="False" IsReadOnly="True"
+                  CanUserAddRows="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="Start (local)" Binding="{Binding StartLocal}"/>
+            <DataGridTextColumn Header="Registration" Binding="{Binding Registration}"/>
+            <DataGridTextColumn Header="Callsign" Binding="{Binding Callsign}"/>
+            <DataGridTextColumn Header="From" Binding="{Binding StartLocation}"/>
+            <DataGridTextColumn Header="To" Binding="{Binding EndLocation}"/>
+            <DataGridTextColumn Header="Fuel start (gal)" Binding="{Binding FuelStartGal, StringFormat=F1}"/>
+            <DataGridTextColumn Header="Refuel (gal)" Binding="{Binding RefuelGal, StringFormat=F1}"/>
+            <DataGridTextColumn Header="Fuel end (gal)" Binding="{Binding FuelEndGal, StringFormat=F1}"/>
+            <DataGridTextColumn Header="Fuel cost ($)" Binding="{Binding FuelCost, StringFormat=F2}"/>
+            <DataGridTextColumn Header="Expenses ($)" Binding="{Binding Expenses, StringFormat=F2}"/>
+            <DataGridTextColumn Header="Income ($)" Binding="{Binding Income, StringFormat=F2}"/>
+            <DataGridTextColumn Header="Engine on" Binding="{Binding EngineOnText}"/>
+            <DataGridTextColumn Header="Air time" Binding="{Binding AirTimeText}"/>
+            <DataGridTextColumn Header="Distance (nm)" Binding="{Binding DistanceNm, StringFormat=F1}"/>
+            <DataGridTextColumn Header="Mission" Binding="{Binding Mission}"/>
+            <DataGridTextColumn Header="Pax" Binding="{Binding Passengers}"/>
+            <DataGridTextColumn Header="Cargo (lb)" Binding="{Binding CargoLb, StringFormat=F0}"/>
+          </DataGrid.Columns>
+        </DataGrid>
+      </TabItem>
+
+      <TabItem Header="Hangar">
+        <StackPanel Margin="0,8,0,0">
+          <TextBlock Text="Aircraft (edit in place; new aircraft are added automatically on their first log)" Foreground="Gray"/>
+          <DataGrid x:Name="HangarGrid" Height="170" Margin="0,4,0,0" AutoGenerateColumns="False"
+                    CanUserAddRows="True" CanUserDeleteRows="True" HeadersVisibility="Column"
+                    RowEditEnding="OnHangarRowEditEnding" LostKeyboardFocus="OnHangarLostFocus">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Registration" Binding="{Binding Registration}"/>
+              <DataGridTextColumn Header="Model" Binding="{Binding Model}"/>
+              <DataGridTextColumn Header="Condition (placeholder)" Binding="{Binding Condition}"/>
+              <DataGridTextColumn Header="Fuel (gal)" Binding="{Binding FuelGal, StringFormat=F1}"/>
+              <DataGridTextColumn Header="Mods / variants" Binding="{Binding ModsVariants}" Width="*"/>
+            </DataGrid.Columns>
+          </DataGrid>
+          <TextBlock Text="Pilot qualifications (placeholder)" Foreground="Gray" Margin="0,10,0,0"/>
+          <DataGrid x:Name="QualificationGrid" Height="110" Margin="0,4,0,0" AutoGenerateColumns="False"
+                    CanUserAddRows="True" CanUserDeleteRows="True" HeadersVisibility="Column"
+                    RowEditEnding="OnHangarRowEditEnding" LostKeyboardFocus="OnHangarLostFocus">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Qualification" Binding="{Binding Name}" Width="220"/>
+              <DataGridTextColumn Header="Notes" Binding="{Binding Notes}" Width="*"/>
+            </DataGrid.Columns>
+          </DataGrid>
+          <TextBlock x:Name="StoreText" Foreground="Gray" Margin="0,6,0,0" TextWrapping="Wrap"/>
+        </StackPanel>
+      </TabItem>
+
+    </TabControl>
+  </GroupBox>
+</UserControl>

@@ -118,6 +118,11 @@ public sealed partial class SimConnectReader : IDisposable
             Def("GPS GROUND MAGNETIC TRACK", "degrees", SIMCONNECT_DATATYPE.FLOAT64);
             Def("DELTA HEADING RATE", "degrees per second", SIMCONNECT_DATATYPE.FLOAT64);
             Def("SIM ON GROUND", "bool", SIMCONNECT_DATATYPE.FLOAT64);
+            Def("FUEL TOTAL QUANTITY", "gallons", SIMCONNECT_DATATYPE.FLOAT64);
+            Def("GENERAL ENG COMBUSTION:1", "bool", SIMCONNECT_DATATYPE.FLOAT64);
+            Def("GENERAL ENG COMBUSTION:2", "bool", SIMCONNECT_DATATYPE.FLOAT64);
+            Def("GENERAL ENG COMBUSTION:3", "bool", SIMCONNECT_DATATYPE.FLOAT64);
+            Def("GENERAL ENG COMBUSTION:4", "bool", SIMCONNECT_DATATYPE.FLOAT64);
             sc.RegisterDataDefineStruct<SimData>(DefId.Main);
             RegisterFacilityDefinitions(sc);
 
@@ -236,7 +241,8 @@ public sealed partial class SimConnectReader : IDisposable
         d.Latitude, d.Longitude, d.IndAlt, d.PressAlt, d.Agl, d.Vs, d.Kias, d.Ktas, d.Gs,
         InvertPitch ? -d.Pitch : d.Pitch,
         InvertBank ? -d.Bank : d.Bank,
-        d.MagHdg, d.TrueHdg, d.Track, d.TurnRate, d.OnGround > 0.5, d.AbsAlt);
+        d.MagHdg, d.TrueHdg, d.Track, d.TurnRate, d.OnGround > 0.5, d.AbsAlt,
+        d.FuelGal, d.Eng1 > 0.5 || d.Eng2 > 0.5 || d.Eng3 > 0.5 || d.Eng4 > 0.5);
 
     private static string? Clean(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
 

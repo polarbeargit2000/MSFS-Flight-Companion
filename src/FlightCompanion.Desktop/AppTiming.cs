@@ -52,6 +52,13 @@ public static class AppTiming
     /// <summary>GroundPoll as the reader's polls-per-second setting.</summary>
     public static double GroundPollHz => 1.0 / Math.Max(0.01, GroundPoll.TotalSeconds);
 
+    /// <summary>
+    /// The longest gap between two telemetry snapshots that the logbook still counts as continuous. A longer gap (simulator closed,
+    /// connection lost) adds no engine time, air time or distance. At least three polls so a slow poll setting does not break it.
+    /// </summary>
+    public static readonly TimeSpan LogbookMaxSampleGap =
+        TimeSpan.FromSeconds(Math.Max(30, 3 * SimConnectPoll.TotalSeconds));
+
     // ---- Input handling (not data retrieval: keep these short) ----
 
     /// <summary>

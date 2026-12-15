@@ -1,0 +1,46 @@
+<Window x:Class="FlightCompanion.Desktop.Panels.StartLogDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Start log" SizeToContent="WidthAndHeight" ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False">
+  <StackPanel Margin="14" MinWidth="420">
+    <TextBlock x:Name="AircraftText" FontSize="16" FontWeight="SemiBold"/>
+
+    <TextBlock Text="Start location" Margin="0,12,0,2"/>
+    <TextBox x:Name="LocationBox"/>
+
+    <TextBlock Text="Fuel at start (US gallons)" Margin="0,10,0,2"/>
+    <DockPanel>
+      <Button x:Name="UseSimButton" DockPanel.Dock="Right" Content="Use simulator value" Padding="8,2" Margin="8,0,0,0" Click="OnUseSimulatorFuel"/>
+      <TextBox x:Name="FuelStartBox"/>
+    </DockPanel>
+    <TextBlock x:Name="FuelNote" Foreground="Gray" TextWrapping="Wrap" Margin="0,2,0,0"/>
+
+    <TextBlock Text="Refuelled since the last logged flight (US gallons)" Margin="0,10,0,2"/>
+    <TextBox x:Name="RefuelBox"/>
+
+    <TextBlock Text="Mission" Margin="0,10,0,2"/>
+    <TextBox x:Name="MissionBox"/>
+
+    <Grid Margin="0,10,0,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*"/>
+        <ColumnDefinition Width="12"/>
+        <ColumnDefinition Width="*"/>
+      </Grid.ColumnDefinitions>
+      <StackPanel Grid.Column="0">
+        <TextBlock Text="Passengers (not counting you)"/>
+        <TextBox x:Name="PassengersBox" Margin="0,2,0,0" Text="0"/>
+      </StackPanel>
+      <StackPanel Grid.Column="2">
+        <TextBlock Text="Cargo (lb)"/>
+        <TextBox x:Name="CargoBox" Margin="0,2,0,0" Text="0"/>
+      </StackPanel>
+    </Grid>
+
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+      <Button Content="Start log" IsDefault="True" Padding="18,4" Margin="0,0,8,0" Click="OnOk"/>
+      <Button Content="Cancel" IsCancel="True" Padding="18,4"/>
+    </StackPanel>
+  </StackPanel>
+</Window>

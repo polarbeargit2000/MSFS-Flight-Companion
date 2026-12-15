@@ -30,4 +30,10 @@ internal struct SimData
     public double Track;
     public double TurnRate;
     public double OnGround;
+    // Logbook: total fuel (US gallons) and combustion flag of engines 1 to 4 (0 for engines the aircraft does not have).
+    public double FuelGal;
+    public double Eng1;
+    public double Eng2;
+    public double Eng3;
+    public double Eng4;
 }
