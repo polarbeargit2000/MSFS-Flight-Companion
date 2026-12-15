@@ -57,9 +57,34 @@ public partial class SimConnectPanel : UserControl
     private void OnState(SimConnectionState state, string? message)
     {
         var text = string.IsNullOrEmpty(message) ? state.ToString() : $"{state}: {message}";
-        StatusText.Text = text;
-        DebugLog.Instance.Write("simconnect", text);
+        StatusText.Text = text;   // the on-screen status stays live; only the log is thinned out
+        LogState(state, text);
         if (state != SimConnectionState.Connected) FieldsBox.Text = "Waiting for MSFS...";
+    }
+
+    // While MSFS is not running the reader retries every few seconds, and every retry reports Connecting and then the same
+    // Disconnected reason. Only a change is written: Connecting is skipped (the Disconnected or Connected line that follows
+    // says how it went), and a Disconnected line identical to the last one logged is counted, not written.
+    private string? _lastLoggedState;
+    private int _repeatsNotLogged;
+
+    private void LogState(SimConnectionState state, string text)
+    {
+        if (state == SimConnectionState.Connecting) return;
+
+        if (text == _lastLoggedState)
+        {
+            _repeatsNotLogged++;
+            return;
+        }
+
+        if (_repeatsNotLogged > 0)
+        {
+            DebugLog.Instance.Write("simconnect", $"(previous state repeated {_repeatsNotLogged} more times)");
+            _repeatsNotLogged = 0;
+        }
+        _lastLoggedState = text;
+        DebugLog.Instance.Write("simconnect", text);
     }
 
     private void OnError(string message)
