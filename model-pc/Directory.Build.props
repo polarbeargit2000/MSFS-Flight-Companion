@@ -1,0 +1,8 @@
+<Project>
+  <!-- Own copy of the repo-wide settings, so this folder builds the same when it is copied to the model PC on its own. -->
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+</Project>

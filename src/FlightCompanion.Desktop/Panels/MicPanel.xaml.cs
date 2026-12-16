@@ -15,6 +15,9 @@ public partial class MicPanel : UserControl
     private readonly ClipPlayer _player = new();
     private AudioClip? _last;
 
+    /// <summary>Raised for every finished recording that is long enough to keep.</summary>
+    public event Action<AudioClip>? ClipRecorded;
+
     public MicPanel()
     {
         InitializeComponent();
@@ -93,6 +96,7 @@ public partial class MicPanel : UserControl
         StatusText.Text = "Capture complete.";
         LastClipText.Text = $"Last capture: {clip.Seconds:F1} s, {clip.SampleRate} Hz, {clip.Channels} channel, {clip.Pcm16.Length / 1024} KB";
         DebugLog.Instance.Write("audio", $"captured {clip.Seconds:F2} s ({clip.Pcm16.Length} bytes)");
+        ClipRecorded?.Invoke(clip);
     }
 
     private void OnPlay(object sender, RoutedEventArgs e)

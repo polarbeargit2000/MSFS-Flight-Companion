@@ -16,5 +16,7 @@
     <ProjectReference Include="..\FlightCompanion.Taxiways\FlightCompanion.Taxiways.csproj" />
     <ProjectReference Include="..\FlightCompanion.Ptt\FlightCompanion.Ptt.csproj" />
     <ProjectReference Include="..\FlightCompanion.Mic\FlightCompanion.Mic.csproj" />
+    <ProjectReference Include="..\FlightCompanion.ModelClient\FlightCompanion.ModelClient.csproj" />
+    <ProjectReference Include="..\..\model-pc\FlightCompanion.Model.Contracts\FlightCompanion.Model.Contracts.csproj" />
   </ItemGroup>
 </Project>

@@ -20,8 +20,9 @@ The app is built from independent modules. No module references another module; 
 | SimBrief | Fetches the latest plan (callsign, registration, aircraft, origin, destination); used by the logbook |
 | Push-to-talk and microphone | Joystick button polling with learn/bind; 16 kHz mono capture into memory while the button is held |
 | Debug log | One plain-text file per run, mirrored on screen |
+| Model service client | Sends push-to-talk recordings to a separate model service and plays the voice it returns; profiles for this PC and the model PC |
 
-Not built yet: waypoint and taxi instruction categories, and speech recognition for ATC (the clearance JSON format is already the intended output of that step).
+Not built yet: waypoint and taxi instruction categories, and the real speech and language engines behind the model service (it currently returns stub answers; the clearance JSON format is already the intended output of that step).
 
 ## Solution layout
 
@@ -37,6 +38,9 @@ Not built yet: waypoint and taxi instruction categories, and speech recognition 
 | `FlightCompanion.Checklist` | net10.0 | `ChecklistLoader`, `ChecklistSession`, `AutoCheckRunner`, `ConfirmEvaluator` |
 | `FlightCompanion.Instructions` | net10.0 | `InstructionSequence`, `InstructionMonitor`, `AtcClearance`, `AtcSplitter`, `AtcMerger`, `AtcPlan` |
 | `FlightCompanion.Logbook` | net10.0 | `FlightSession` (measures a flight), `LogbookStore` (hangar.json, logbook.json) |
+| `FlightCompanion.ModelClient` | net10.0 | `HttpModelClient`, `ModelClientConfig`: talks to the model service (speech to text, ATC parsing, voice) |
+| `FlightCompanion.Model.Contracts` | net10.0 | Messages and routes shared by the companion and the model service (lives in `model-pc/`) |
+| `FlightCompanion.ModelHost` | net10.0 (web) | The model service itself, run on the model PC (lives in `model-pc/`) |
 | `FlightCompanion.Desktop` | net10.0-windows (WPF) | Host window: one panel per module, the debug log, and the wiring between modules |
 
 ### Design rules
@@ -46,6 +50,10 @@ Not built yet: waypoint and taxi instruction categories, and speech recognition 
 - SimConnect pitch and bank are sign-inverted on purpose (MSFS reports them opposite to aviation convention).
 - The field order of the struct in `SimData.cs` must match the order of the data definition in `SimConnectReader.cs`.
 - All timing lives in `AppTiming.cs` and is read by the host. Change a value there and rebuild.
+
+## Model service
+
+Speech to text, ATC parsing and all spoken voice come from a separate service in `model-pc/`. It can run on this PC for testing or on a second PC; the companion only changes the profile in `model-client.json`. See `model-pc/README.md`. The engines are placeholders for now.
 
 ## Requirements
 
@@ -82,6 +90,7 @@ Everything the app saves is in `%LOCALAPPDATA%\MSFSFlightCompanion`:
 | `logs\debug-*.log` | Debug log, one file per run |
 | `checklists\*.json` | Your checklist files |
 | `ptt-bindings.json` | Push-to-talk button binding |
+| `model-client.json` | Model service profiles (`local`, `modelPc`) and which one is active |
 | `hangar.json`, `logbook.json` | Aircraft and finished flights. A file that cannot be read is renamed to `*.corrupt-<timestamp>` and never overwritten |
 
 Microphone audio is kept in memory only (maximum 20 seconds per recording) and is never written to disk.

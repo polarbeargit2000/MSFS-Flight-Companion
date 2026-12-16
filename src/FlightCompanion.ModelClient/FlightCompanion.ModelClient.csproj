@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The contract lives inside model-pc so that folder can be copied to the model PC on its own. -->
+    <ProjectReference Include="..\..\model-pc\FlightCompanion.Model.Contracts\FlightCompanion.Model.Contracts.csproj" />
+  </ItemGroup>
+</Project>

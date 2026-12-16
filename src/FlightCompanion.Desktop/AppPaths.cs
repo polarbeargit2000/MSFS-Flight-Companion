@@ -12,4 +12,7 @@ public static class AppPaths
     public static readonly string ChecklistDir = Path.Combine(DataDir, "checklists");
     
     public static readonly string PttBindingsPath = Path.Combine(DataDir, "ptt-bindings.json");
+
+    /// <summary>Where the model service is: profiles for this PC and for the model PC.</summary>
+    public static readonly string ModelClientConfigPath = Path.Combine(DataDir, "model-client.json");
 }

@@ -4,11 +4,17 @@
     <Project Path="src/FlightCompanion.Checklist/FlightCompanion.Checklist.csproj" />
     <Project Path="src/FlightCompanion.Desktop/FlightCompanion.Desktop.csproj" />
     <Project Path="src/FlightCompanion.Instructions/FlightCompanion.Instructions.csproj" />
+    <Project Path="src/FlightCompanion.Logbook/FlightCompanion.Logbook.csproj" />
     <Project Path="src/FlightCompanion.Logging/FlightCompanion.Logging.csproj" />
     <Project Path="src/FlightCompanion.Mic/FlightCompanion.Mic.csproj" />
+    <Project Path="src/FlightCompanion.ModelClient/FlightCompanion.ModelClient.csproj" />
     <Project Path="src/FlightCompanion.Ptt/FlightCompanion.Ptt.csproj" />
     <Project Path="src/FlightCompanion.SimBrief/FlightCompanion.SimBrief.csproj" />
     <Project Path="src/FlightCompanion.SimConnect/FlightCompanion.SimConnect.csproj" />
     <Project Path="src/FlightCompanion.Taxiways/FlightCompanion.Taxiways.csproj" />
+  </Folder>
+  <Folder Name="/model-pc/">
+    <Project Path="model-pc/FlightCompanion.Model.Contracts/FlightCompanion.Model.Contracts.csproj" />
+    <Project Path="model-pc/FlightCompanion.ModelHost/FlightCompanion.ModelHost.csproj" />
   </Folder>
 </Solution>

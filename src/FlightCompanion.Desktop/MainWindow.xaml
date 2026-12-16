@@ -25,6 +25,7 @@
         <p:SimBriefPanel x:Name="SimBriefView"/>
         <p:PttPanel x:Name="PushToTalkSection"/>
         <p:MicPanel x:Name="MicrophoneSection"/>
+        <p:ModelPanel x:Name="ModelView"/>
       </StackPanel>
     </ScrollViewer>
   </DockPanel>

@@ -5,6 +5,7 @@ using FlightCompanion.Checklist;
 using FlightCompanion.Desktop.Panels;
 using FlightCompanion.Logbook;
 using FlightCompanion.Logging;
+using FlightCompanion.Model;
 using FlightCompanion.Sim;
 
 namespace FlightCompanion.Desktop;
@@ -41,6 +42,11 @@ public partial class MainWindow : Window
             DebugLog.Instance.Write("app", "PTT up -> microphone stop");
             MicrophoneSection.StopRecording();
         };
+
+        // Finished recordings can go to the model service (speech to text and ATC parsing). Off until its box is ticked.
+        MicrophoneSection.ClipRecorded += clip => ModelView.OnClipRecorded(clip);
+        ModelView.GetContext = () => new ParseContext(
+            SimBriefView.LastPlan?.Callsign, AirportView.CurrentAirport?.Ident, _latestSnapshot?.OnGround ?? false, null);
 
         // The simulator position feeds the offline airport lookup.
         SimulatorSection.SnapshotReceived += snapshot =>
@@ -97,6 +103,7 @@ public partial class MainWindow : Window
             SimulatorSection.Shutdown();
             PushToTalkSection.Shutdown();
             MicrophoneSection.Shutdown();
+            ModelView.Shutdown();
         };
     }
 
