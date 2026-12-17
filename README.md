@@ -17,7 +17,7 @@ The app is built from independent modules. No module references another module; 
 | ATC instructions | One fixed JSON clearance format; split into steps, merged with your own sequence (ATC wins on conflict), applied only when you ask |
 | Airport lookup | Offline database of about 72,700 airports, heliports and seaplane bases (OurAirports, embedded in the assembly) |
 | Taxiway and runway awareness | Names the taxiway or runway you are on, using the airport layout from the loaded simulator scenery |
-| SimBrief | Fetches the latest plan (callsign, registration, aircraft, origin, destination); used by the logbook |
+| SimBrief | Fetches the latest plan (callsign, type, registration, flight rules, departure, arrival, alternate, route) and remembers the SimBrief ID; used by the logbook |
 | Push-to-talk and microphone | Joystick button polling with learn/bind; 16 kHz mono capture into memory while the button is held |
 | Debug log | One plain-text file per run, mirrored on screen |
 | Model service client | Sends push-to-talk recordings to a separate model service and plays the voice it returns; profiles for this PC and the model PC |

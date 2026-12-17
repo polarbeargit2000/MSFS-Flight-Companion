@@ -14,7 +14,11 @@ public partial class SimBriefPanel : UserControl
     /// <summary>The most recently fetched plan, or null if nothing has been fetched.</summary>
     public SimBriefPlan? LastPlan { get; private set; }
 
-    public SimBriefPanel() => InitializeComponent();
+    public SimBriefPanel()
+    {
+        InitializeComponent();
+        IdBox.Text = SimBriefSettings.Load(AppPaths.SimBriefSettingsPath).Id ?? "";
+    }
 
     private async void OnFetch(object sender, RoutedEventArgs e)
     {
@@ -22,7 +26,8 @@ public partial class SimBriefPanel : UserControl
         ResultText.Text = "Fetching...";
         try
         {
-            var result = await new SimBriefClient(Http).FetchLatestAsync(IdBox.Text);
+            var id = IdBox.Text.Trim();
+            var result = await new SimBriefClient(Http).FetchLatestAsync(id);
             if (result.Plan is null)
             {
                 LastPlan = null;
@@ -33,17 +38,22 @@ public partial class SimBriefPanel : UserControl
 
             var p = result.Plan;
             LastPlan = p;
+            SaveId(id);
             var generated = p.GeneratedUtc.HasValue ? p.GeneratedUtc.Value.ToString("yyyy-MM-dd HH:mm") + " UTC" : "-";
             ResultText.Text = string.Join(Environment.NewLine, new[]
             {
                 $"Callsign     {Or(p.Callsign)}",
                 $"Registration {Or(p.Registration)}",
-                $"Aircraft     {Or(p.AircraftIcao)}",
-                $"Route        {Or(p.OriginIcao)} -> {Or(p.DestinationIcao)}",
+                $"Type         {Or(p.AircraftIcao)} {p.AircraftName}".TrimEnd(),
+                $"Flight rules {Or(p.FlightRules)}",
+                $"Departure    {Or(p.OriginIcao)}",
+                $"Arrival      {Or(p.DestinationIcao)}",
+                $"Alternate    {Or(p.AlternateIcao)} (info only)",
+                $"Route        {Or(p.Route)}",
                 $"Generated    {generated}"
             });
             DebugLog.Instance.Write("simbrief",
-                $"plan: callsign {Or(p.Callsign)}, reg {Or(p.Registration)}, type {Or(p.AircraftIcao)}, {Or(p.OriginIcao)} -> {Or(p.DestinationIcao)}");
+                $"plan: callsign {Or(p.Callsign)}, reg {Or(p.Registration)}, type {Or(p.AircraftIcao)}, {Or(p.FlightRules)}, {Or(p.OriginIcao)} -> {Or(p.DestinationIcao)}, alternate {Or(p.AlternateIcao)}, route {Or(p.Route)}");
         }
         catch (Exception ex)
         {
@@ -53,6 +63,16 @@ public partial class SimBriefPanel : UserControl
         finally
         {
             FetchButton.IsEnabled = true;
+        }
+    }
+
+    // A failed save must not lose the fetched plan, so it is only logged.
+    private static void SaveId(string id)
+    {
+        try { new SimBriefSettings(id).Save(AppPaths.SimBriefSettingsPath); }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
+        {
+            DebugLog.Instance.Write("error", "Could not save the SimBrief ID: " + ex.Message);
         }
     }
 

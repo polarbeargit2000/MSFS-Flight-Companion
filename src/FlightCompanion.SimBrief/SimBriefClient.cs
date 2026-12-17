@@ -5,13 +5,14 @@ namespace FlightCompanion.SimBrief;
 
 public sealed record SimBriefPlan(
     string? Callsign, string? Registration, string? AircraftIcao, DateTime? GeneratedUtc,
-    string? OriginIcao = null, string? DestinationIcao = null);
+    string? OriginIcao = null, string? DestinationIcao = null,
+    string? AircraftName = null, string? FlightRules = null, string? AlternateIcao = null, string? Route = null);
 
 public sealed record SimBriefFetchResult(SimBriefPlan? Plan, string? Error);
 
 /// <summary>
 /// The only outbound internet call in the client: one GET to simbrief.com for the latest plan.
-/// Only a few structured fields are read; free text is ignored.
+/// Only a few structured fields are read; remarks and other free text are ignored.
 /// </summary>
 public sealed partial class SimBriefClient(HttpClient http)
 {
@@ -53,9 +54,35 @@ public sealed partial class SimBriefClient(HttpClient http)
             DateTime? generated = long.TryParse(Str(r, "params", "time_generated"), out var t)
                 ? DateTimeOffset.FromUnixTimeSeconds(t).UtcDateTime : null;
             return new(callsign, Str(r, "aircraft", "reg"), Str(r, "aircraft", "icaocode"), generated,
-                Str(r, "origin", "icao_code"), Str(r, "destination", "icao_code"));
+                Str(r, "origin", "icao_code"), Str(r, "destination", "icao_code"),
+                Str(r, "aircraft", "name"), Rules(Str(r, "atc", "flight_rules")),
+                Alternate(r), Str(r, "general", "route"));
         }
         catch (JsonException) { return null; }
+    }
+
+    // ICAO flight plan item 8a.
+    private static string? Rules(string? code) => code?.ToUpperInvariant() switch
+    {
+        "I" => "IFR",
+        "V" => "VFR",
+        "Y" => "IFR then VFR",
+        "Z" => "VFR then IFR",
+        _ => code
+    };
+
+    // "alternate" is one object, or an array when the plan has several; the first is the primary one.
+    private static string? Alternate(JsonElement r)
+    {
+        if (r.ValueKind != JsonValueKind.Object || !r.TryGetProperty("alternate", out var a)) return null;
+        if (a.ValueKind == JsonValueKind.Array)
+        {
+            if (a.GetArrayLength() == 0) return null;
+            a = a[0];
+        }
+        return a.ValueKind == JsonValueKind.Object && a.TryGetProperty("icao_code", out var code)
+            && code.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(code.GetString())
+            ? code.GetString()!.Trim() : null;
     }
 
     private static string? Str(JsonElement e, string a, string b)
