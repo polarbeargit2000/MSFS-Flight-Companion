@@ -3,6 +3,7 @@
     <Project Path="src/FlightCompanion.Airports/FlightCompanion.Airports.csproj" />
     <Project Path="src/FlightCompanion.Checklist/FlightCompanion.Checklist.csproj" />
     <Project Path="src/FlightCompanion.Desktop/FlightCompanion.Desktop.csproj" />
+    <Project Path="src/FlightCompanion.Exchange/FlightCompanion.Exchange.csproj" />
     <Project Path="src/FlightCompanion.Instructions/FlightCompanion.Instructions.csproj" />
     <Project Path="src/FlightCompanion.Logbook/FlightCompanion.Logbook.csproj" />
     <Project Path="src/FlightCompanion.Logging/FlightCompanion.Logging.csproj" />
